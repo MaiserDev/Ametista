@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ametista • Organização Pessoal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            plum: {
+              50: '#FAF5FF',
+              100: '#F3E8FF',
+              200: '#E9D5FF',
+              300: '#D8B4FE',
+              400: '#C084FC',
+              500: '#A855F7',
+              600: '#7C3AED',
+              700: '#6D28D9',
+              800: '#4C1D95',
+              900: '#2E1065',
+              950: '#1A083B',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Estilização customizada complementar para scrollbar, editor rico e transições suaves */
+    :root {
+      --bg-app: #F8F6FC;
+      --bg-card: #FFFFFF;
+      --text-main: #1E1533;
+      --text-muted: #6B5E85;
+      --border-subtle: #E9E2F8;
+    }
+
+    html.dark {
+      --bg-app: #120924;
+      --bg-card: #1C1036;
+      --text-main: #F5F2FF;
+      --text-muted: #A99BC7;
+      --border-subtle: #311F59;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Scrollbar elegante em tons de roxo */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(124, 58, 237, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(124, 58, 237, 0.55);
+    }
+
+    /* Estilos do Editor Rico de Estudos */
+    #note-editor {
+      min-height: 360px;
+      outline: none;
+      line-height: 1.7;
+    }
+    #note-editor:empty:before {
+      content: attr(data-placeholder);
+      color: #9CA3AF;
+      pointer-events: none;
+      display: block;
+    }
+    #note-editor h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+      color: #7C3AED;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    html.dark #note-editor h1 {
+      color: #C084FC;
+    }
+    #note-editor h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 0.85rem;
+      margin-bottom: 0.4rem;
+      color: #5B21B6;
+    }
+    html.dark #note-editor h2 {
+      color: #DDD6FE;
+    }
+    #note-editor ul {
+      list-style-type: disc;
+      padding-left: 1.5rem;
+      margin: 0.5rem 0;
+    }
+    #note-editor ol {
+      list-style-type: decimal;
+      padding-left: 1.5rem;
+      margin: 0.5rem 0;
+    }
+    #note-editor blockquote {
+      border-left: 4px solid #7C3AED;
+      background: rgba(124, 58, 237, 0.08);
+      padding: 0.75rem 1rem;
+      margin: 0.75rem 0;
+      border-radius: 0 0.75rem 0.75rem 0;
+      font-style: italic;
+    }
+    #note-editor img {
+      max-width: 100%;
+      border-radius: 0.75rem;
+      margin: 0.85rem 0;
+      box-shadow: 0 4px 14px rgba(46, 16, 101, 0.12);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #note-editor img:hover {
+      box-shadow: 0 0 0 3px #A855F7;
+    }
+
+    .glass-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-view {
+      animation: fadeSlide 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-plum-500 selection:text-white">
+
+  <!-- Toast / Notificação Flutuante -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal Genérico de Confirmação / Edição / Backup -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-plum-950/70 backdrop-blur-sm p-4">
+    <div id="custom-modal-card" class="glass-panel w-full max-w-md rounded-2xl p-6 shadow-2xl transform transition-all">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-title" class="text-lg font-bold font-display text-plum-900 dark:text-plum-100">Título</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-plum-100 dark:hover:bg-plum-800/60 text-plum-600 dark:text-plum-300 transition">
+          <i class="ph ph-x text-xl"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm text-gray-600 dark:text-plum-200 space-y-4"></div>
+      <div id="modal-footer" class="mt-6 flex justify-end gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Layout Principal -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Barra Lateral (Desktop) & Cabeçalho Superior (Mobile) -->
+    <aside class="lg:w-72 lg:fixed lg:inset-y-0 lg:left-0 z-30 bg-gradient-to-b from-plum-950 via-plum-900 to-[#230B4D] text-white flex flex-col justify-between shadow-xl">
+      <div>
+        <!-- Marca & Toggle Tema -->
+        <div class="px-5 py-5 flex items-center justify-between border-b border-white/10">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-plum-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-plum-500/30">
+              <i class="ph-fill ph-sparkle text-xl text-white"></i>
+            </div>
+            <div>
+              <h1 class="font-display font-extrabold text-lg tracking-tight leading-none">Ametista</h1>
+              <span class="text-[11px] text-plum-300 font-medium">Organização Pessoal</span>
+            </div>
+          </div>
+
+          <button id="theme-toggle" onclick="toggleTheme()" title="Alternar Tema Claro/Escuro" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-plum-100 transition">
+            <i id="theme-icon" class="ph ph-moon-stars text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Menu de Navegação -->
+        <nav class="p-3 lg:p-4 flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar">
+          <button onclick="switchTab('financas')" data-tab="financas" class="nav-btn flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-plum-600 text-white shadow-lg shadow-plum-950/50">
+            <i class="ph-duotone ph-wallet text-xl"></i>
+            <span>Finanças</span>
+          </button>
+
+          <button onclick="switchTab('compras')" data-tab="compras" class="nav-btn flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap text-plum-200 hover:bg-white/10 hover:text-white">
+            <i class="ph-duotone ph-shopping-bag text-xl"></i>
+            <span>Compras</span>
+          </button>
+
+          <button onclick="switchTab('afazeres')" data-tab="afazeres" class="nav-btn flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap text-plum-200 hover:bg-white/10 hover:text-white">
+            <i class="ph-duotone ph-check-square-offset text-xl"></i>
+            <span>Afazeres</span>
+          </button>
+
+          <button onclick="switchTab('estudos')" data-tab="estudos" class="nav-btn flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap text-plum-200 hover:bg-white/10 hover:text-white">
+            <i class="ph-duotone ph-notebook text-xl"></i>
+            <span>Estudos</span>
+          </button>
+        </nav>
+
+        <!-- Resumo Rápido na Sidebar (Desktop) -->
+        <div class="hidden lg:block mx-4 mt-4 p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+          <div class="flex items-center justify-between text-xs text-plum-300 mb-2">
+            <span>Resumo Rápido</span>
+            <i class="ph ph-pulse text-plum-400"></i>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div class="flex justify-between items-center">
+              <span class="text-plum-200">Sobrou hoje:</span>
+              <span id="sidebar-left-now" class="font-bold text-emerald-300">R$ 0,00</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-plum-200">Vai sobrar no mês:</span>
+              <span id="sidebar-left-month" class="font-bold text-plum-200">R$ 0,00</span>
+            </div>
+            <div class="h-px bg-white/10 my-1"></div>
+            <div class="flex justify-between items-center">
+              <span class="text-plum-200">Tarefas pendentes:</span>
+              <span id="sidebar-tasks-count" class="px-2 py-0.5 rounded-full bg-plum-600/60 text-white font-semibold">0</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-plum-200">Itens na lista:</span>
+              <span id="sidebar-shop-count" class="px-2 py-0.5 rounded-full bg-fuchsia-600/50 text-white font-semibold">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rodapé Sidebar: Backup JSON & Reset -->
+      <div class="hidden lg:flex flex-col gap-2 p-4 border-t border-white/10 text-xs">
+        <div class="flex gap-2">
+          <button onclick="exportData()" class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-plum-100 font-medium transition" title="Baixar backup em JSON">
+            <i class="ph ph-download-simple text-base"></i> Exportar
+          </button>
+          <label class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-plum-100 font-medium transition cursor-pointer" title="Restaurar backup JSON">
+            <i class="ph ph-upload-simple text-base"></i> Importar
+            <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+          </label>
+        </div>
+        <button onclick="confirmResetDemo()" class="w-full py-2 text-plum-300/80 hover:text-rose-300 transition text-center">
+          Restaurar dados iniciais / Limpar
+        </button>
+      </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 lg:pl-72">
+      <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 pb-20">
+
+        <!-- Barra de Ações Rápidas Mobile para Backup -->
+        <div class="flex lg:hidden items-center justify-between mb-4 p-3 rounded-2xl glass-panel text-xs">
+          <span class="text-plum-700 dark:text-plum-300 font-medium flex items-center gap-1.5">
+            <i class="ph-fill ph-check-circle text-emerald-500"></i> Salvo automaticamente
+          </span>
+          <div class="flex items-center gap-2">
+            <button onclick="exportData()" class="px-2.5 py-1.5 rounded-lg bg-plum-100 dark:bg-plum-800 text-plum-700 dark:text-plum-200 font-medium">Exportar</button>
+            <label class="px-2.5 py-1.5 rounded-lg bg-plum-100 dark:bg-plum-800 text-plum-700 dark:text-plum-200 font-medium cursor-pointer">
+              Importar <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+            </label>
+            <button onclick="confirmResetDemo()" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50" title="Opções de dados">
+              <i class="ph ph-arrows-clockwise text-base"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SEÇÃO 1: FINANÇAS PESSOAIS                                -->
+        <!-- ========================================================= -->
+        <section id="section-financas" class="tab-section animate-view space-y-6">
+          <!-- Cabeçalho -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-plum-950 dark:text-white">Finanças Pessoais</h2>
+              <p class="text-sm text-gray-500 dark:text-plum-300">Controle seu salário, saldo em conta, contas fixas e gastos do mês.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-medium px-3.5 py-2 rounded-full bg-plum-100 dark:bg-plum-900/70 text-plum-800 dark:text-plum-200 self-start">
+              <i class="ph-fill ph-calendar-blank text-plum-600 dark:text-plum-400"></i>
+              <span id="current-month-label">Mês Atual</span>
+            </div>
+          </div>
+
+          <!-- Entradas Principais: Salário Mensal & Dinheiro Atual -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass-panel rounded-2xl p-5 shadow-sm relative overflow-hidden">
+              <div class="absolute right-0 top-0 w-24 h-24 bg-plum-500/10 rounded-bl-full pointer-events-none"></div>
+              <label for="input-salary" class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-plum-600 dark:text-plum-300 mb-2">
+                <i class="ph-fill ph-money text-base"></i> Salário Mensal (Renda Prevista)
+              </label>
+              <div class="relative flex items-center">
+                <span class="absolute left-4 text-lg font-bold text-plum-500">R$</span>
+                <input type="number" step="0.01" id="input-salary" oninput="updateFinanceBase()" placeholder="0,00"
+                  class="w-full pl-12 pr-4 py-3 rounded-xl bg-plum-50/70 dark:bg-plum-950/80 border border-plum-200 dark:border-plum-800 text-xl font-extrabold text-plum-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-plum-500 transition" />
+              </div>
+              <p class="text-xs text-gray-500 dark:text-plum-400 mt-2">Base para calcular quanto vai sobrar no fechamento do mês.</p>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-5 shadow-sm relative overflow-hidden">
+              <div class="absolute right-0 top-0 w-24 h-24 bg-fuchsia-500/10 rounded-bl-full pointer-events-none"></div>
+              <label for="input-current-money" class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-fuchsia-600 dark:text-fuchsia-300 mb-2">
+                <i class="ph-fill ph-bank text-base"></i> Dinheiro que Tenho Hoje (Conta/Carteira)
+              </label>
+              <div class="relative flex items-center">
+                <span class="absolute left-4 text-lg font-bold text-fuchsia-500">R$</span>
+                <input type="number" step="0.01" id="input-current-money" oninput="updateFinanceBase()" placeholder="0,00"
+                  class="w-full pl-12 pr-4 py-3 rounded-xl bg-fuchsia-50/50 dark:bg-plum-950/80 border border-plum-200 dark:border-plum-800 text-xl font-extrabold text-plum-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-fuchsia-500 transition" />
+              </div>
+              <p class="text-xs text-gray-500 dark:text-plum-400 mt-2">Quanto você possui disponível na conta neste exato momento.</p>
+            </div>
+          </div>
+
+          <!-- Cards de Resumo Financeiro Automático -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+            <!-- Total Fixos -->
+            <div class="glass-panel rounded-2xl p-4">
+              <div class="flex items-center justify-between text-xs text-gray-500 dark:text-plum-300 mb-1">
+                <span>Gastos Fixos</span>
+                <i class="ph-duotone ph-arrows-clockwise text-plum-500 text-lg"></i>
+              </div>
+              <div id="stat-fixed-total" class="text-xl font-extrabold text-plum-900 dark:text-white">R$ 0,00</div>
+              <div id="stat-fixed-sub" class="text-[11px] text-gray-500 dark:text-plum-400 mt-1">0 contas ativas</div>
+            </div>
+
+            <!-- Total Variáveis -->
+            <div class="glass-panel rounded-2xl p-4">
+              <div class="flex items-center justify-between text-xs text-gray-500 dark:text-plum-300 mb-1">
+                <span>Gastos no Mês</span>
+                <i class="ph-duotone ph-receipt text-fuchsia-500 text-lg"></i>
+              </div>
+              <div id="stat-var-total" class="text-xl font-extrabold text-plum-900 dark:text-white">R$ 0,00</div>
+              <div id="stat-var-sub" class="text-[11px] text-gray-500 dark:text-plum-400 mt-1">0 lançamentos</div>
+            </div>
+
+            <!-- Total Geral Gasto -->
+            <div class="glass-panel rounded-2xl p-4">
+              <div class="flex items-center justify-between text-xs text-gray-500 dark:text-plum-300 mb-1">
+                <span>Total Gasto</span>
+                <i class="ph-duotone ph-trend-down text-rose-500 text-lg"></i>
+              </div>
+              <div id="stat-all-spent" class="text-xl font-extrabold text-rose-600 dark:text-rose-400">R$ 0,00</div>
+              <div class="text-[11px] text-gray-500 dark:text-plum-400 mt-1">Fixos + Variáveis</div>
+            </div>
+
+            <!-- Quanto Sobrou do Dinheiro Atual -->
+            <div class="rounded-2xl p-4 bg-gradient-to-br from-plum-700 to-plum-900 text-white shadow-lg shadow-plum-900/20">
+              <div class="flex items-center justify-between text-xs text-plum-200 mb-1">
+                <span>Sobrou Hoje (Livre)</span>
+                <i class="ph-fill ph-wallet text-plum-300 text-lg"></i>
+              </div>
+              <div id="stat-left-now" class="text-xl font-extrabold">R$ 0,00</div>
+              <div class="text-[11px] text-plum-200/80 mt-1">Saldo atual - fixos pendentes</div>
+            </div>
+
+            <!-- Quanto Vai Sobrar no Mês -->
+            <div class="rounded-2xl p-4 bg-gradient-to-br from-fuchsia-700 via-plum-700 to-indigo-900 text-white shadow-lg shadow-plum-900/20">
+              <div class="flex items-center justify-between text-xs text-fuchsia-100 mb-1">
+                <span>Vai Sobrar no Mês</span>
+                <i class="ph-fill ph-sparkle text-fuchsia-300 text-lg"></i>
+              </div>
+              <div id="stat-left-month" class="text-xl font-extrabold">R$ 0,00</div>
+              <div class="text-[11px] text-fuchsia-100/80 mt-1">Salário - todos os gastos</div>
+            </div>
+          </div>
+
+          <!-- Barra Visual de Comprometimento do Salário -->
+          <div class="glass-panel rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-bold text-sm text-plum-950 dark:text-white">Comprometimento do Salário Mensal</h3>
+                <p class="text-xs text-gray-500 dark:text-plum-300">Proporção entre gastos fixos, gastos variáveis e saldo livre projetado.</p>
+              </div>
+              <span id="salary-usage-percent" class="text-sm font-extrabold px-3 py-1 rounded-full bg-plum-100 dark:bg-plum-800 text-plum-700 dark:text-plum-200">0% usado</span>
+            </div>
+
+            <div class="w-full h-4 rounded-full bg-plum-100 dark:bg-plum-950 overflow-hidden flex">
+              <div id="bar-fixed" style="width: 0%" class="bg-plum-600 h-full transition-all duration-500" title="Gastos Fixos"></div>
+              <div id="bar-variable" style="width: 0%" class="bg-fuchsia-500 h-full transition-all duration-500" title="Gastos Variáveis"></div>
+              <div id="bar-free" style="width: 100%" class="bg-emerald-400/80 h-full transition-all duration-500" title="Saldo Livre"></div>
+            </div>
+
+            <div class="flex flex-wrap gap-5 mt-3 text-xs font-medium text-gray-600 dark:text-plum-200">
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-plum-600"></span> Gastos Fixos</div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-fuchsia-500"></span> Gastos do Mês</div>
+              <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-400"></span> Vai Sobrar</div>
+            </div>
+          </div>
+
+          <!-- Duas Colunas: Gastos Fixos vs Gastos do Mês -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <!-- Coluna 1: Gastos Fixos / Mensalidades -->
+            <div class="glass-panel rounded-2xl p-5 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-display font-bold text-lg text-plum-950 dark:text-white flex items-center gap-2">
+                    <i class="ph-duotone ph-calendar-check text-plum-600"></i> Gastos Fixos & Mensalidades
+                  </h3>
+                  <p class="text-xs text-gray-500 dark:text-plum-300">Marque como "Pago" quando quitar no mês atual.</p>
+                </div>
+              </div>
+
+              <!-- Form Adicionar Gasto Fixo -->
+              <form onsubmit="addFixedExpense(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-4 p-3.5 rounded-xl bg-plum-50/70 dark:bg-plum-950/60 border border-plum-100 dark:border-plum-800/70">
+                <input type="text" id="fixed-name" required placeholder="Ex: Aluguel, Internet, Academia..."
+                  class="sm:col-span-5 px-3 py-2 rounded-lg bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
+                <input type="number" step="0.01" id="fixed-amount" required placeholder="Valor (R$)"
+                  class="sm:col-span-3 px-3 py-2 rounded-lg bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
+                <input type="number" min="1" max="31" id="fixed-day" placeholder="Dia venc."
+                  class="sm:col-span-2 px-3 py-2 rounded-lg bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
+                <button type="submit" class="sm:col-span-2 py-2 px-3 rounded-lg bg-plum-600 hover:bg-plum-700 text-white font-semibold text-sm flex items-center justify-center gap-1 transition shadow-sm">
+                  <i class="ph-bold ph-plus"></i> Add
+                </button>
+              </form>
+
+              <!-- Lista de Gastos Fixos -->
+              <div id="fixed-expenses-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Coluna 2: Gastos Variáveis do Mês -->
+            <div class="glass-panel rounded-2xl p-5 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-display font-bold text-lg text-plum-950 dark:text-white flex items-center gap-2">
+                    <i class="ph-duotone ph-shopping-cart-simple text-fuchsia-600"></i> Gastos que Tive no Mês
+                  </h3>
+                  <p class="text-xs text-gray-500 dark:text-plum-300">Lançamentos do dia a dia, lazer, mercado e compras.</p>
+                </div>
+              </div>
+
+              <!-- Form Adicionar Gasto Variável -->
+              <form onsubmit="addVariableExpense(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-4 p-3.5 rounded-xl bg-fuchsia-50/50 dark:bg-plum-950/60 border border-plum-100 dark:border-plum-800/70">
+                <input type="text" id="var-name" required placeholder="Ex: Mercado, Lanche, Uber..."
+                  class="sm:col-span-4 px-3 py-2 rounded-lg bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500" />
+                <input type="number" step="0.01" id="var-amount" required placeholder="Valor (R$)"
+                  class="sm:col-span-3 px-3 py-2 rounded-lg bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500" />
+                <select id="var-category" class="sm:col-span-3 px-2.5 py-2 rounded-lg bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+                  <option value="Alimentação">Alimentação</option>
+                  <option value="Lazer">Lazer</option>
+                  <option value="Transporte">Transporte</option>
+                  <option value="Saúde">Saúde</option>
+                  <option value="Compras">Compras</option>
+                  <option value="Outros">Outros</option>
+                </select>
+                <button type="submit" class="sm:col-span-2 py-2 px-3 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-semibold text-sm flex items-center justify-center gap-1 transition shadow-sm">
+                  <i class="ph-bold ph-plus"></i> Add
+                </button>
+              </form>
+
+              <!-- Lista de Gastos Variáveis -->
+              <div id="variable-expenses-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SEÇÃO 2: ORGANIZAÇÃO DE COMPRAS (LISTAS POR CATEGORIA)    -->
+        <!-- ========================================================= -->
+        <section id="section-compras" class="tab-section hidden animate-view space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-plum-950 dark:text-white">Listas de Compras</h2>
+              <p class="text-sm text-gray-500 dark:text-plum-300">Separe por categorias, acompanhe preços variáveis, links e fotos.</p>
+            </div>
+            <button onclick="openNewCategoryModal()" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white font-semibold text-sm flex items-center gap-2 shadow-md shadow-plum-600/20 transition">
+              <i class="ph-bold ph-folder-plus text-lg"></i> Nova Categoria
+            </button>
+          </div>
+
+          <!-- Abas de Categorias de Compras -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-2" id="shopping-categories-tabs"></div>
+
+          <!-- Painel da Categoria Selecionada -->
+          <div class="glass-panel rounded-2xl p-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-plum-100 dark:border-plum-800">
+              <div class="flex items-center gap-3">
+                <div id="active-cat-icon" class="w-12 h-12 rounded-2xl bg-plum-100 dark:bg-plum-800 text-plum-600 dark:text-plum-200 flex items-center justify-center text-2xl">
+                  <i class="ph-duotone ph-shopping-bag"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 id="active-cat-name" class="text-xl font-display font-bold text-plum-950 dark:text-white">Categoria</h3>
+                    <button id="delete-cat-btn" onclick="deleteActiveCategory()" class="p-1.5 rounded-lg text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Excluir esta categoria">
+                      <i class="ph ph-trash text-base"></i>
+                    </button>
+                  </div>
+                  <p id="active-cat-stats" class="text-xs text-gray-500 dark:text-plum-300">0 itens na lista</p>
+                </div>
+              </div>
+
+              <!-- Totais da Lista (Preciso vs Quero vs Comprado) -->
+              <div class="flex flex-wrap gap-2.5 text-xs">
+                <div class="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-800/50">
+                  <span class="text-rose-600 dark:text-rose-300 block font-medium">Preciso Comprar</span>
+                  <span id="shop-total-need" class="text-sm font-extrabold text-rose-700 dark:text-rose-200">R$ 0,00</span>
+                </div>
+                <div class="px-3.5 py-2 rounded-xl bg-plum-50 dark:bg-plum-900/60 border border-plum-200/70 dark:border-plum-700/60">
+                  <span class="text-plum-600 dark:text-plum-300 block font-medium">Quero Comprar</span>
+                  <span id="shop-total-want" class="text-sm font-extrabold text-plum-800 dark:text-plum-100">R$ 0,00</span>
+                </div>
+                <div class="px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50">
+                  <span class="text-emerald-600 dark:text-emerald-300 block font-medium">Já Comprado</span>
+                  <span id="shop-total-bought" class="text-sm font-extrabold text-emerald-700 dark:text-emerald-200">R$ 0,00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Formulário para Adicionar Produto na Categoria -->
+            <form onsubmit="addShoppingItem(event)" class="mt-5 p-4 rounded-2xl bg-plum-50/60 dark:bg-plum-950/60 border border-plum-100 dark:border-plum-800/70 space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-plum-700 dark:text-plum-300 flex items-center gap-1.5">
+                <i class="ph-bold ph-plus-circle"></i> Adicionar Produto nesta Lista
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+                <div class="lg:col-span-4">
+                  <input type="text" id="shop-item-name" required placeholder="Nome do produto *"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
+                </div>
+                <div class="lg:col-span-2">
+                  <input type="number" step="0.01" id="shop-item-price" placeholder="Preço (R$)"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
+                </div>
+                <div class="lg:col-span-2">
+                  <select id="shop-item-priority" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-plum-500">
+                    <option value="need">Preciso comprar</option>
+                    <option value="want">Quero comprar</option>
+                  </select>
+                </div>
+                <div class="lg:col-span-4">
+                  <input type="url" id="shop-item-link" placeholder="Link da loja (https://...)"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
+                </div>
+              </div>
+
+              <!-- Linha de Imagem (URL ou Arquivo) + Botão Salvar -->
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <div class="flex-1 flex items-center gap-2">
+                  <input type="url" id="shop-item-img-url" placeholder="URL da imagem (opcional)"
+                    class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
+                  <label class="px-3.5 py-2 rounded-xl bg-plum-100 dark:bg-plum-800 hover:bg-plum-200 dark:hover:bg-plum-700 text-plum-800 dark:text-plum-100 text-xs font-semibold cursor-pointer flex items-center gap-1.5 whitespace-nowrap transition">
+                    <i class="ph-bold ph-image"></i> <span id="shop-file-label">Enviar Foto</span>
+                    <input type="file" id="shop-item-img-file" accept="image/*" onchange="handleShopFileSelect(event)" class="hidden" />
+                  </label>
+                </div>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-plum-600 to-fuchsia-600 hover:from-plum-700 hover:to-fuchsia-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                  <i class="ph-bold ph-plus"></i> Adicionar Item
+                </button>
+              </div>
+            </form>
+
+            <!-- Filtro Rápido dentro da Categoria -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-5 mb-4">
+              <div class="flex items-center gap-1.5 text-xs">
+                <button onclick="setShopFilter('all')" data-shop-filter="all" class="shop-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-plum-600 text-white">Todos</button>
+                <button onclick="setShopFilter('need')" data-shop-filter="need" class="shop-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-plum-100 dark:bg-plum-900 text-plum-700 dark:text-plum-300">Preciso Comprar</button>
+                <button onclick="setShopFilter('want')" data-shop-filter="want" class="shop-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-plum-100 dark:bg-plum-900 text-plum-700 dark:text-plum-300">Quero Comprar</button>
+              </div>
+              <span class="text-[11px] text-gray-500 dark:text-plum-400">Dica: Clique no preço de qualquer item para atualizar quando mudar.</span>
+            </div>
+
+            <!-- Grid de Produtos -->
+            <div id="shopping-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SEÇÃO 3: ORGANIZAÇÃO DE AFAZERES (TAREFAS)                -->
+        <!-- ========================================================= -->
+        <section id="section-afazeres" class="tab-section hidden animate-view space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-plum-950 dark:text-white">Organização de Afazeres</h2>
+              <p class="text-sm text-gray-500 dark:text-plum-300">Separe o que você precisa fazer do que você quer fazer, com data e horário.</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span id="tasks-summary-badge" class="px-3.5 py-2 rounded-full bg-plum-100 dark:bg-plum-900 text-plum-800 dark:text-plum-200 font-semibold">
+                0 pendentes
+              </span>
+            </div>
+          </div>
+
+          <!-- Formulário Nova Tarefa -->
+          <div class="glass-panel rounded-2xl p-5">
+            <form onsubmit="addTask(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3">
+              <div class="md:col-span-5">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-plum-600 dark:text-plum-300 mb-1">O que fazer?</label>
+                <input type="text" id="task-title" required placeholder="Ex: Estudar inglês, Marcar dentista, Jogar..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-plum-50/70 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
+              </div>
+
+              <div class="md:col-span-3">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-plum-600 dark:text-plum-300 mb-1">Classificação</label>
+                <select id="task-type" class="w-full px-3 py-2.5 rounded-xl bg-plum-50/70 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-plum-500">
+                  <option value="need">Preciso fazer (Obrigação)</option>
+                  <option value="want">Quero fazer (Desejo/Meta)</option>
+                </select>
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-plum-600 dark:text-plum-300 mb-1">Quando (Data)</label>
+                <input type="date" id="task-date"
+                  class="w-full px-3 py-2.5 rounded-xl bg-plum-50/70 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
+              </div>
+
+              <div class="md:col-span-2 flex flex-col justify-end">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-plum-600 dark:text-plum-300 mb-1">Horário (Opc.)</label>
+                <div class="flex gap-2">
+                  <input type="time" id="task-time"
+                    class="w-full px-2.5 py-2.5 rounded-xl bg-plum-50/70 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
+                  <button type="submit" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center">
+                    <i class="ph-bold ph-plus text-lg"></i>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Filtros de Afazeres -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button onclick="setTaskFilter('all')" data-task-filter="all" class="task-filter-btn px-3.5 py-2 rounded-xl font-semibold bg-plum-600 text-white">Todas</button>
+              <button onclick="setTaskFilter('need')" data-task-filter="need" class="task-filter-btn px-3.5 py-2 rounded-xl font-semibold bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-800 text-plum-700 dark:text-plum-200">Preciso fazer</button>
+              <button onclick="setTaskFilter('want')" data-task-filter="want" class="task-filter-btn px-3.5 py-2 rounded-xl font-semibold bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-800 text-plum-700 dark:text-plum-200">Quero fazer</button>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs">
+              <select id="task-status-filter" onchange="renderTasks()" class="px-3 py-2 rounded-xl glass-panel font-medium text-plum-800 dark:text-plum-200 focus:outline-none">
+                <option value="all">Status: Todas</option>
+                <option value="pending">Pendentes</option>
+                <option value="done">Concluídas</option>
+              </select>
+              <button onclick="clearCompletedTasks()" class="px-3 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-medium transition">
+                Limpar concluídas
+              </button>
+            </div>
+          </div>
+
+          <!-- Lista de Tarefas -->
+          <div id="tasks-list-container" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SEÇÃO 4: ANOTAÇÕES PARA ESTUDOS (CADERNO RICO)            -->
+        <!-- ========================================================= -->
+        <section id="section-estudos" class="tab-section hidden animate-view space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-plum-950 dark:text-white">Caderno de Estudos</h2>
+              <p class="text-sm text-gray-500 dark:text-plum-300">Organize resumos por matéria, formate textos e insira imagens de apoio.</p>
+            </div>
+            <button onclick="createNewNote()" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-plum-600 to-fuchsia-600 hover:from-plum-700 hover:to-fuchsia-700 text-white font-semibold text-sm flex items-center gap-2 shadow-md transition">
+              <i class="ph-bold ph-note-pencil text-lg"></i> Nova Anotação
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- Coluna Esquerda: Lista de Anotações & Busca -->
+            <div class="lg:col-span-4 glass-panel rounded-2xl p-4 space-y-3">
+              <div class="relative">
+                <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-plum-400"></i>
+                <input type="text" id="notes-search" oninput="renderNotesList()" placeholder="Buscar anotação ou matéria..."
+                  class="w-full pl-9 pr-3 py-2 rounded-xl bg-plum-50/70 dark:bg-plum-950 border border-plum-200 dark:border-plum-800 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
+              </div>
+
+              <div id="notes-list" class="space-y-2 max-h-[520px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Coluna Direita: Editor Rico -->
+            <div class="lg:col-span-8 glass-panel rounded-2xl overflow-hidden flex flex-col">
+              <!-- Cabeçalho da Nota -->
+              <div class="p-4 sm:p-5 border-b border-plum-100 dark:border-plum-800 space-y-3 bg-plum-50/40 dark:bg-plum-950/40">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                    <span class="px-2.5 py-1 rounded-lg bg-plum-600/15 text-plum-700 dark:text-plum-300 text-xs font-bold flex items-center gap-1">
+                      <i class="ph-fill ph-book-bookmark"></i> Matéria:
+                    </span>
+                    <input type="text" id="note-subject-input" oninput="saveCurrentNote()" placeholder="Ex: Matemática, Programação..."
+                      class="flex-1 bg-transparent border-b border-plum-200 dark:border-plum-700 px-1 py-0.5 text-xs font-semibold text-plum-800 dark:text-plum-200 focus:outline-none focus:border-plum-500" />
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <span id="note-updated-at" class="text-[11px] text-gray-400 dark:text-plum-400">Salvo</span>
+                    <button onclick="deleteCurrentNote()" class="p-2 rounded-xl text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Excluir esta anotação">
+                      <i class="ph ph-trash text-lg"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <input type="text" id="note-title-input" oninput="saveCurrentNote()" placeholder="Título da anotação..."
+                  class="w-full bg-transparent text-xl sm:text-2xl font-display font-extrabold text-plum-950 dark:text-white focus:outline-none" />
+              </div>
+
+              <!-- Barra de Ferramentas Rich Text -->
+              <div class="px-3 py-2 border-b border-plum-100 dark:border-plum-800 bg-white dark:bg-plum-900/50 flex flex-wrap items-center gap-1">
+                <button type="button" onclick="execEditorCmd('bold')" class="p-2 rounded-lg hover:bg-plum-100 dark:hover:bg-plum-800 text-plum-800 dark:text-plum-200 transition" title="Negrito">
+                  <i class="ph-bold ph-text-b"></i>
+                </button>
+                <button type="button" onclick="execEditorCmd('italic')" class="p-2 rounded-lg hover:bg-plum-100 dark:hover:bg-plum-800 text-plum-800 dark:text-plum-200 transition" title="Itálico">
+                  <i class="ph-bold ph-text-italic"></i>
+                </button>
+                <button type="button" onclick="execEditorCmd('underline')" class="p-2 rounded-lg hover:bg-plum-100 dark:hover:bg-plum-800 text-plum-800 dark:text-plum-200 transition" title="Sublinhado">
+                  <i class="ph-bold ph-text-underline"></i>
+                </button>
+                <button type="button" onclick="highlightSelection()" class="p-2 rounded-lg hover:bg-plum-100 dark:hover:bg-plum-800 text-fuchsia-600 dark:text-fuchsia-400 transition" title="Marca-texto Lilás">
+                  <i class="ph-bold ph-highlighter-circle"></i>
+                </button>
+
+                <div class="w-px h-5 bg-plum-200 dark:bg-plum-700 mx-1"></div>
+
+                <button type="button" onclick="execEditorBlock('H1')" class="px-2 py-1.5 rounded-lg hover:bg-plum-100 dark:hover:bg-plum-800 text-xs font-extrabold text-plum-800 dark:text-plum-200 transition" title="Título Principal">
+                  H1
+                </button>
+                <button type="button" onclick="execEditorBlock('H2')" class="px-2 py-1.5 rounded-lg hover:bg-plum-100 dark:hover:bg-plum-800 text-xs font-bold text-plum-800 dark:text-plum-200 transition" title="Subtítulo">
+                  H2
+                </button>
+                <button type="button" onclick="execEditorBlock('P')" class="px-2 py-1.5 rounded-lg hover:bg-plum-100 dark:hover:bg-plum-800 text-xs font-medium text-plum-800 dark:text-plum-200 transition" title="Parágrafo Normal">
+                  Texto
+                </button>
+
+                <div class="w-px h-5 bg-plum-200 dark:bg-plum-700 mx-1"></div>
+
+                <button type="button" onclick="execEditorCmd('insertUnorderedList')" class="p-2 rounded-lg hover:bg-plum-100 dark:hover:bg-plum-800 text-plum-800 dark:text-plum-200 transition" title="Lista com Marcadores">
+                  <i class="ph-bold ph-list-bullets"></i>
+                </button>
+                <button type="button" onclick="execEditorCmd('insertOrderedList')" class="p-2 rounded-lg hover:bg-plum-100 dark:hover:bg-plum-800 text-plum-800 dark:text-plum-200 transition" title="Lista Numerada">
+                  <i class="ph-bold ph-list-numbers"></i>
+                </button>
+                <button type="button" onclick="execEditorBlock('BLOCKQUOTE')" class="p-2 rounded-lg hover:bg-plum-100 dark:hover:bg-plum-800 text-plum-800 dark:text-plum-200 transition" title="Citação / Destaque">
+                  <i class="ph-bold ph-quotes"></i>
+                </button>
+
+                <div class="w-px h-5 bg-plum-200 dark:bg-plum-700 mx-1"></div>
+
+                <!-- Inserir Imagem por Upload -->
+                <label class="px-2.5 py-1.5 rounded-lg bg-plum-100 dark:bg-plum-800 hover:bg-plum-200 dark:hover:bg-plum-700 text-plum-800 dark:text-plum-100 text-xs font-semibold cursor-pointer flex items-center gap-1.5 transition" title="Inserir imagem do dispositivo">
+                  <i class="ph-bold ph-image"></i> Imagem
+                  <input type="file" accept="image/*" onchange="insertImageFromFile(event)" class="hidden" />
+                </label>
+
+                <!-- Inserir Imagem por URL -->
+                <button type="button" onclick="promptInsertImageUrl()" class="px-2.5 py-1.5 rounded-lg hover:bg-plum-100 dark:hover:bg-plum-800 text-xs font-semibold text-plum-700 dark:text-plum-200 flex items-center gap-1 transition" title="Inserir imagem por link">
+                  <i class="ph-bold ph-link"></i> URL Img
+                </button>
+              </div>
+
+              <!-- Área Editável -->
+              <div id="note-editor" contenteditable="true" oninput="saveCurrentNote()"
+                data-placeholder="Comece a escrever suas anotações de estudo aqui... Você pode usar títulos, listas, marca-texto e colar ou enviar imagens!"
+                class="p-5 sm:p-6 text-sm sm:text-base text-gray-800 dark:text-plum-100 flex-1"></div>
+
+              <div class="px-5 py-2.5 bg-plum-50/50 dark:bg-plum-950/50 border-t border-plum-100 dark:border-plum-800 text-[11px] text-gray-500 dark:text-plum-400 flex justify-between">
+                <span>Dica: Clique em qualquer imagem inserida na nota para ajustar o tamanho.</span>
+                <span id="note-word-count">0 palavras</span>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /* =====================================================================
+       ESTADO GLOBAL E DADOS INICIAIS (COM PERSISTÊNCIA EM LOCALSTORAGE)
+       ===================================================================== */
+    const STORAGE_KEY = 'ametista_personal_org_v1';
+
+    const DEFAULT_STATE = {
+      theme: 'light',
+      activeTab: 'financas',
+      finances: {
+        salary: 4500.00,
+        currentMoney: 2850.00,
+        fixedExpenses: [
+          { id: 'fix-1', name: 'Aluguel + Condomínio', amount: 1450.00, day: 10, paid: true },
+          { id: 'fix-2', name: 'Internet Fibra', amount: 119.90, day: 15, paid: true },
+          { id: 'fix-3', name: 'Academia', amount: 99.90, day: 5, paid: true },
+          { id: 'fix-4', name: 'Streaming & Música', amount: 54.90, day: 20, paid: false },
+          { id: 'fix-5', name: 'Energia Elétrica', amount: 165.00, day: 22, paid: false }
+        ],
+        variableExpenses: [
+          { id: 'var-1', name: 'Supermercado da Semana', amount: 342.50, category: 'Alimentação', date: new Date().toISOString().slice(0, 10) },
+          { id: 'var-2', name: 'Cinema e Lanche', amount: 88.00, category: 'Lazer', date: new Date().toISOString().slice(0, 10) },
+          { id: 'var-3', name: 'Uber / Transporte', amount: 46.80, category: 'Transporte', date: new Date().toISOString().slice(0, 10) }
+        ]
+      },
+      shopping: {
+        activeCategoryId: 'cat-games',
+        filter: 'all',
+        categories: [
+          {
+            id: 'cat-games',
+            name: 'Jogos',
+            icon: 'ph-game-controller',
+            items: [
+              {
+                id: 'item-1',
+                name: 'Controle Sem Fio DualSense Roxo',
+                price: 429.90,
+                priority: 'want',
+                bought: false,
+                link: 'https://www.amazon.com.br',
+                image: 'https://placehold.co/400x260/4C1D95/F3E8FF?text=Controle+Roxo'
+              },
+              {
+                id: 'item-2',
+                name: 'Assinatura Anual Game Pass / PS Plus',
+                price: 279.00,
+                priority: 'need',
+                bought: false,
+                link: 'https://store.playstation.com',
+                image: 'https://placehold.co/400x260/6D28D9/FFFFFF?text=Assinatura+Games'
+              }
+            ]
+          },
+          {
+            id: 'cat-clothes',
+            name: 'Roupas',
+            icon: 'ph-t-shirt',
+            items: [
+              {
+                id: 'item-3',
+                name: 'Jaqueta Corta-Vento Minimalista',
+                price: 189.90,
+                priority: 'need',
+                bought: false,
+                link: 'https://www.zara.com/br',
+                image: 'https://placehold.co/400x260/2E1065/DDD6FE?text=Jaqueta+Urbana'
+              },
+              {
+                id: 'item-4',
+                name: 'Tênis Casual Confortável',
+                price: 319.00,
+                priority: 'want',
+                bought: true,
+                link: 'https://www.nike.com.br',
+                image: 'https://placehold.co/400x260/7C3AED/FFFFFF?text=Tenis+Casual'
+              }
+            ]
+          },
+          {
+            id: 'cat-hygiene',
+            name: 'Higiene Pessoal',
+            icon: 'ph-sparkle',
+            items: [
+              {
+                id: 'item-5',
+                name: 'Protetor Solar Facial FPS 60',
+                price: 64.90,
+                priority: 'need',
+                bought: false,
+                link: 'https://www.drogasil.com.br',
+                image: 'https://placehold.co/400x260/8B5CF6/FFFFFF?text=Protetor+Solar'
+              },
+              {
+                id: 'item-6',
+                name: 'Kit Shampoo & Condicionador Hidratante',
+                price: 78.50,
+                priority: 'need',
+                bought: false,
+                link: 'https://www.belezanaweb.com.br',
+                image: 'https://placehold.co/400x260/5B21B6/F3E8FF?text=Kit+Capilar'
+              }
+            ]
+          }
+        ]
+      },
+      tasks: {
+        filter: 'all',
+        list: [
+          {
+            id: 'tsk-1',
+            title: 'Pagar fatura de energia elétrica antes do vencimento',
+            type: 'need',
+            date: new Date().toISOString().slice(0, 10),
+            time: '14:00',
+            done: false
+          },
+          {
+            id: 'tsk-2',
+            title: 'Revisar resumo de estruturas de dados para a prova',
+            type: 'need',
+            date: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
+            time: '19:30',
+            done: false
+          },
+          {
+            id: 'tsk-3',
+            title: 'Jogar 1 hora da campanha nova no fim de semana',
+            type: 'want',
+            date: new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 10),
+            time: '16:00',
+            done: false
+          },
+          {
+            id: 'tsk-4',
+            title: 'Organizar arquivos da área de trabalho',
+            type: 'want',
+            date: '',
+            time: '',
+            done: true
+          }
+        ]
+      },
+      notes: {
+        activeNoteId: 'note-1',
+        list: [
+          {
+            id: 'note-1',
+            subject: 'Desenvolvimento Web',
+            title: 'Resumo: Arquitetura Moderna & Boas Práticas',
+            updatedAt: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
+            content: `<h1>Conceitos Fundamentais</h1><p>Organizar o estado da aplicação de forma previsível facilita a manutenção e garante que os dados fiquem sincronizados em toda a interface.</p><h2>Pontos-Chave para Revisar</h2><ul><li><strong>Persistência Local:</strong> Uso de <code>localStorage</code> com fallback seguro e exportação em JSON.</li><li><strong>Responsividade:</strong> Layouts fluidos que se adaptam de telas mobile até monitores widescreen.</li></ul><blockquote>"A constância nos estudos diários vale mais do que maratonas esporádicas."</blockquote>`
+          },
+          {
+            id: 'note-2',
+            subject: 'Finanças & Planejamento',
+            title: 'Regra 50 / 30 / 20 Aplicada',
+            updatedAt: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
+            content: `<h2>Divisão Inteligente do Salário</h2><p>Uma forma prática de equilibrar obrigações e lazer:</p><ol><li><strong>50% Necessidades:</strong> Aluguel, contas fixas, mercado e saúde.</li><li><strong>30% Desejos:</strong> Jogos, roupas, saídas e hobbies.</li><li><strong>20% Reserva:</strong> Investimentos e fundo de emergência.</li></ol>`
+          }
+        ]
+      }
+    };
+
+    let appState = loadState();
+    let pendingShopImageBase64 = '';
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          // Merge defensivo para garantir chaves obrigatórias
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            finances: { ...DEFAULT_STATE.finances, ...(parsed.finances || {}) },
+            shopping: { ...DEFAULT_STATE.shopping, ...(parsed.shopping || {}) },
+            tasks: { ...DEFAULT_STATE.tasks, ...(parsed.tasks || {}) },
+            notes: { ...DEFAULT_STATE.notes, ...(parsed.notes || {}) }
+          };
+        }
+      } catch (e) {
+        console.error('Erro ao ler localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        updateSidebarQuickSummary();
+      } catch (e) {
+        showToast('Atenção: Limite de armazenamento local atingido (tente imagens menores).', 'error');
+      }
+    }
+
+    /* =====================================================================
+       UTILITÁRIOS DE UI (FORMATAÇÃO, TOAST, MODAL, TEMA)
+       ===================================================================== */
+    function formatBRL(value) {
+      const num = Number(value) || 0;
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : 'bg-plum-900 dark:bg-plum-700 text-white border border-plum-500/40';
+      const icon = type === 'error' ? 'ph-warning-circle' : 'ph-check-circle';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium ${bg} transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.innerHTML = `<i class="ph-fill ${icon} text-lg"></i><span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function openModal({ title, bodyHTML, footerHTML }) {
+      document.getElementById('modal-title').innerHTML = title;
+      document.getElementById('modal-body').innerHTML = bodyHTML;
+      document.getElementById('modal-footer').innerHTML = footerHTML || '';
+      const modal = document.getElementById('custom-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('custom-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      if (appState.theme === 'dark') {
+        html.classList.add('dark');
+        icon.className = 'ph ph-sun text-lg text-amber-300';
+      } else {
+        html.classList.remove('dark');
+        icon.className = 'ph ph-moon-stars text-lg';
+      }
+    }
+
+    function toggleTheme() {
+      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    }
+
+    /* =====================================================================
+       NAVEGAÇÃO ENTRE SEÇÕES
+       ===================================================================== */
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      saveState();
+
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const activeSec = document.getElementById(`section-${tabName}`);
+      if (activeSec) activeSec.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isTarget = btn.dataset.tab === tabName;
+        if (isTarget) {
+          btn.className = 'nav-btn flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-plum-600 text-white shadow-lg shadow-plum-950/50';
+        } else {
+          btn.className = 'nav-btn flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap text-plum-200 hover:bg-white/10 hover:text-white';
+        }
+      });
+    }
+
+    /* =====================================================================
+       1. MÓDULO DE FINANÇAS PESSOAIS
+       ===================================================================== */
+    function initFinanceInputs() {
+      const monthName = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      document.getElementById('current-month-label').textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+
+      document.getElementById('input-salary').value = appState.finances.salary || '';
+      document.getElementById('input-current-money').value = appState.finances.currentMoney || '';
+      renderFinances();
+    }
+
+    function updateFinanceBase() {
+      appState.finances.salary = parseFloat(document.getElementById('input-salary').value) || 0;
+      appState.finances.currentMoney = parseFloat(document.getElementById('input-current-money').value) || 0;
+      saveState();
+      calculateFinanceTotals();
+    }
+
+    function addFixedExpense(e) {
+      e.preventDefault();
+      const name = document.getElementById('fixed-name').value.trim();
+      const amount = parseFloat(document.getElementById('fixed-amount').value);
+      const day = parseInt(document.getElementById('fixed-day').value) || null;
+
+      if (!name || isNaN(amount) || amount < 0) return;
+
+      appState.finances.fixedExpenses.unshift({
+        id: 'fix-' + Date.now(),
+        name,
+        amount,
+        day,
+        paid: false
+      });
+
+      document.getElementById('fixed-name').value = '';
+      document.getElementById('fixed-amount').value = '';
+      document.getElementById('fixed-day').value = '';
+
+      saveState();
+      renderFinances();
+      showToast('Gasto fixo adicionado!');
+    }
+
+    function toggleFixedPaid(id) {
+      const item = appState.finances.fixedExpenses.find(f => f.id === id);
+      if (item) {
+        item.paid = !item.paid;
+        saveState();
+        renderFinances();
+      }
+    }
+
+    function deleteFixedExpense(id) {
+      appState.finances.fixedExpenses = appState.finances.fixedExpenses.filter(f => f.id !== id);
+      saveState();
+      renderFinances();
+      showToast('Gasto fixo removido.');
+    }
+
+    function addVariableExpense(e) {
+      e.preventDefault();
+      const name = document.getElementById('var-name').value.trim();
+      const amount = parseFloat(document.getElementById('var-amount').value);
+      const category = document.getElementById('var-category').value;
+
+      if (!name || isNaN(amount) || amount < 0) return;
+
+      appState.finances.variableExpenses.unshift({
+        id: 'var-' + Date.now(),
+        name,
+        amount,
+        category,
+        date: new Date().toISOString().slice(0, 10)
+      });
+
+      document.getElementById('var-name').value = '';
+      document.getElementById('var-amount').value = '';
+
+      saveState();
+      renderFinances();
+      showToast('Gasto registrado no mês!');
+    }
+
+    function deleteVariableExpense(id) {
+      appState.finances.variableExpenses = appState.finances.variableExpenses.filter(v => v.id !== id);
+      saveState();
+      renderFinances();
+      showToast('Lançamento removido.');
+    }
+
+    function calculateFinanceTotals() {
+      const salary = Number(appState.finances.salary) || 0;
+      const currentMoney = Number(appState.finances.currentMoney) || 0;
+      const fixedList = appState.finances.fixedExpenses;
+      const varList = appState.finances.variableExpenses;
+
+      const totalFixed = fixedList.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+      const unpaidFixed = fixedList.filter(i => !i.paid).reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+      const totalVar = varList.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+      const totalAllSpent = totalFixed + totalVar;
+
+      // Quanto sobrou hoje: Dinheiro atual em conta menos os gastos fixos ainda não pagos
+      const leftNow = currentMoney - unpaidFixed;
+      // Quanto vai sobrar no mês: Salário mensal menos todos os gastos fixos e variáveis
+      const leftMonth = salary - totalAllSpent;
+
+      document.getElementById('stat-fixed-total').textContent = formatBRL(totalFixed);
+      document.getElementById('stat-fixed-sub').textContent = `${fixedList.length} conta(s) • ${formatBRL(unpaidFixed)} a pagar`;
+
+      document.getElementById('stat-var-total').textContent = formatBRL(totalVar);
+      document.getElementById('stat-var-sub').textContent = `${varList.length} lançamento(s) no mês`;
+
+      document.getElementById('stat-all-spent').textContent = formatBRL(totalAllSpent);
+
+      const leftNowEl = document.getElementById('stat-left-now');
+      leftNowEl.textContent = formatBRL(leftNow);
+      leftNowEl.className = `text-xl font-extrabold ${leftNow < 0 ? 'text-rose-300' : 'text-emerald-300'}`;
+
+      const leftMonthEl = document.getElementById('stat-left-month');
+      leftMonthEl.textContent = formatBRL(leftMonth);
+      leftMonthEl.className = `text-xl font-extrabold ${leftMonth < 0 ? 'text-rose-300' : 'text-white'}`;
+
+      // Barra de progresso do salário
+      if (salary > 0) {
+        const fixedPct = Math.min(100, (totalFixed / salary) * 100);
+        const varPct = Math.min(100 - fixedPct, (totalVar / salary) * 100);
+        const freePct = Math.max(0, 100 - fixedPct - varPct);
+        const totalUsedPct = Math.round(((totalAllSpent) / salary) * 100);
+
+        document.getElementById('bar-fixed').style.width = `${fixedPct}%`;
+        document.getElementById('bar-variable').style.width = `${varPct}%`;
+        document.getElementById('bar-free').style.width = `${freePct}%`;
+        document.getElementById('salary-usage-percent').textContent = `${totalUsedPct}% comprometido`;
+      } else {
+        document.getElementById('bar-fixed').style.width = '0%';
+        document.getElementById('bar-variable').style.width = '0%';
+        document.getElementById('bar-free').style.width = '100%';
+        document.getElementById('salary-usage-percent').textContent = 'Informe o salário';
+      }
+
+      updateSidebarQuickSummary();
+    }
+
+    function renderFinances() {
+      const fixedContainer = document.getElementById('fixed-expenses-list');
+      const fixedList = appState.finances.fixedExpenses;
+
+      if (fixedList.length === 0) {
+        fixedContainer.innerHTML = `<div class="text-center py-8 text-xs text-gray-400 dark:text-plum-400">Nenhum gasto fixo cadastrado ainda.</div>`;
+      } else {
+        fixedContainer.innerHTML = fixedList.map(item => `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl border transition ${item.paid
+            ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200/70 dark:border-emerald-800/40'
+            : 'bg-white dark:bg-plum-900/50 border-plum-100 dark:border-plum-800'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <button onclick="toggleFixedPaid('${item.id}')" title="${item.paid ? 'Marcar como pendente' : 'Marcar como pago'}"
+                class="w-6 h-6 rounded-lg flex items-center justify-center border transition shrink-0 ${item.paid
+                  ? 'bg-emerald-500 border-emerald-500 text-white'
+                  : 'border-plum-300 dark:border-plum-600 hover:border-plum-500'}">
+                ${item.paid ? '<i class="ph-bold ph-check text-xs"></i>' : ''}
+              </button>
+              <div class="min-w-0">
+                <div class="text-sm font-semibold truncate ${item.paid ? 'line-through text-gray-400 dark:text-plum-400' : 'text-plum-950 dark:text-white'}">
+                  ${escapeHTML(item.name)}
+                </div>
+                <div class="flex items-center gap-2 text-[11px] text-gray-500 dark:text-plum-400">
+                  ${item.day ? `<span>Vence dia ${item.day}</span>` : '<span>Mensal</span>'}
+                  <span>•</span>
+                  <span class="${item.paid ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-amber-600 dark:text-amber-400 font-semibold'}">
+                    ${item.paid ? 'Pago' : 'Pendente'}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-bold text-plum-900 dark:text-plum-100">${formatBRL(item.amount)}</span>
+              <button onclick="deleteFixedExpense('${item.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                <i class="ph ph-trash text-base"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const varContainer = document.getElementById('variable-expenses-list');
+      const varList = appState.finances.variableExpenses;
+
+      if (varList.length === 0) {
+        varContainer.innerHTML = `<div class="text-center py-8 text-xs text-gray-400 dark:text-plum-400">Nenhum gasto variável registrado neste mês.</div>`;
+      } else {
+        varContainer.innerHTML = varList.map(item => `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-plum-900/50 border border-plum-100 dark:border-plum-800">
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-plum-950 dark:text-white truncate">${escapeHTML(item.name)}</div>
+              <div class="flex items-center gap-2 text-[11px] text-gray-500 dark:text-plum-400 mt-0.5">
+                <span class="px-2 py-0.5 rounded-md bg-fuchsia-100 dark:bg-fuchsia-950/60 text-fuchsia-700 dark:text-fuchsia-300 font-medium">${escapeHTML(item.category)}</span>
+                <span>${item.date ? new Date(item.date + 'T12:00:00').toLocaleDateString('pt-BR') : ''}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-bold text-fuchsia-700 dark:text-fuchsia-300">${formatBRL(item.amount)}</span>
+              <button onclick="deleteVariableExpense('${item.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                <i class="ph ph-trash text-base"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      calculateFinanceTotals();
+    }
+
+    /* =====================================================================
+       2. MÓDULO DE ORGANIZAÇÃO DE COMPRAS (CATEGORIAS & PRODUTOS)
+       ===================================================================== */
+    function getActiveCategory() {
+      const cats = appState.shopping.categories;
+      if (!cats.length) return null;
+      let active = cats.find(c => c.id === appState.shopping.activeCategoryId);
+      if (!active) {
+        active = cats[0];
+        appState.shopping.activeCategoryId = active.id;
+      }
+      return active;
+    }
+
+    function selectShoppingCategory(catId) {
+      appState.shopping.activeCategoryId = catId;
+      saveState();
+      renderShopping();
+    }
+
+    function openNewCategoryModal() {
+      const icons = [
+        { id: 'ph-game-controller', label: 'Jogos' },
+        { id: 'ph-t-shirt', label: 'Roupas' },
+        { id: 'ph-sparkle', label: 'Higiene/Beleza' },
+        { id: 'ph-desktop', label: 'Eletrônicos' },
+        { id: 'ph-house-line', label: 'Casa' },
+        { id: 'ph-books', label: 'Livros' },
+        { id: 'ph-shopping-bag', label: 'Geral' }
+      ];
+
+      openModal({
+        title: 'Nova Categoria de Compras',
+        bodyHTML: `
+          <div>
+            <label class="block text-xs font-bold uppercase text-plum-700 dark:text-plum-300 mb-1">Nome da Lista / Categoria</label>
+            <input type="text" id="new-cat-name" placeholder="Ex: Eletrônicos, Casa, Livros..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-plum-700 dark:text-plum-300 mb-1">Ícone</label>
+            <select id="new-cat-icon" class="w-full px-3.5 py-2.5 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm">
+              ${icons.map(i => `<option value="${i.id}">${i.label}</option>`).join('')}
+            </select>
+          </div>
+        `,
+        footerHTML: `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-gray-600 dark:text-plum-300 hover:bg-gray-100 dark:hover:bg-plum-800">Cancelar</button>
+          <button onclick="confirmCreateCategory()" class="px-5 py-2 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-sm font-bold">Criar Lista</button>
+        `
+      });
+      setTimeout(() => document.getElementById('new-cat-name')?.focus(), 80);
+    }
+
+    function confirmCreateCategory() {
+      const name = document.getElementById('new-cat-name')?.value.trim();
+      const icon = document.getElementById('new-cat-icon')?.value || 'ph-shopping-bag';
+      if (!name) return;
+
+      const newCat = {
+        id: 'cat-' + Date.now(),
+        name,
+        icon,
+        items: []
+      };
+      appState.shopping.categories.push(newCat);
+      appState.shopping.activeCategoryId = newCat.id;
+      saveState();
+      closeModal();
+      renderShopping();
+      showToast(`Lista "${name}" criada!`);
+    }
+
+    function deleteActiveCategory() {
+      const cat = getActiveCategory();
+      if (!cat) return;
+      if (appState.shopping.categories.length <= 1) {
+        showToast('Mantenha pelo menos uma categoria de compras.', 'error');
+        return;
+      }
+
+      openModal({
+        title: 'Excluir Categoria?',
+        bodyHTML: `<p>Tem certeza que deseja excluir a lista <strong>${escapeHTML(cat.name)}</strong> e todos os seus ${cat.items.length} produto(s)?</p>`,
+        footerHTML: `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium">Cancelar</button>
+          <button onclick="executeDeleteCategory('${cat.id}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Excluir</button>
+        `
+      });
+    }
+
+    function executeDeleteCategory(catId) {
+      appState.shopping.categories = appState.shopping.categories.filter(c => c.id !== catId);
+      appState.shopping.activeCategoryId = appState.shopping.categories[0]?.id || null;
+      saveState();
+      closeModal();
+      renderShopping();
+      showToast('Categoria excluída.');
+    }
+
+    function handleShopFileSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        pendingShopImageBase64 = evt.target.result;
+        document.getElementById('shop-file-label').textContent = 'Foto anexada!';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addShoppingItem(e) {
+      e.preventDefault();
+      const cat = getActiveCategory();
+      if (!cat) return;
+
+      const name = document.getElementById('shop-item-name').value.trim();
+      const price = parseFloat(document.getElementById('shop-item-price').value) || 0;
+      const priority = document.getElementById('shop-item-priority').value;
+      const link = document.getElementById('shop-item-link').value.trim();
+      const imgUrl = document.getElementById('shop-item-img-url').value.trim();
+
+      if (!name) return;
+
+      const finalImage = pendingShopImageBase64 || imgUrl || `https://placehold.co/400x260/4C1D95/E9D5FF?text=${encodeURIComponent(name.slice(0, 18))}`;
+
+      cat.items.unshift({
+        id: 'item-' + Date.now(),
+        name,
+        price,
+        priority,
+        bought: false,
+        link,
+        image: finalImage
+      });
+
+      // Reset form
+      document.getElementById('shop-item-name').value = '';
+      document.getElementById('shop-item-price').value = '';
+      document.getElementById('shop-item-link').value = '';
+      document.getElementById('shop-item-img-url').value = '';
+      document.getElementById('shop-item-img-file').value = '';
+      document.getElementById('shop-file-label').textContent = 'Enviar Foto';
+      pendingShopImageBase64 = '';
+
+      saveState();
+      renderShopping();
+      showToast('Produto adicionado à lista!');
+    }
+
+    function toggleShoppingItemBought(itemId) {
+      const cat = getActiveCategory();
+      const item = cat?.items.find(i => i.id === itemId);
+      if (item) {
+        item.bought = !item.bought;
+        saveState();
+        renderShopping();
+      }
+    }
+
+    function updateShoppingItemPrice(itemId, newPriceRaw) {
+      const cat = getActiveCategory();
+      const item = cat?.items.find(i => i.id === itemId);
+      if (item) {
+        const val = parseFloat(newPriceRaw);
+        item.price = isNaN(val) || val < 0 ? 0 : val;
+        saveState();
+        renderShopping();
+        showToast('Preço atualizado!');
+      }
+    }
+
+    function editShoppingItemModal(itemId) {
+      const cat = getActiveCategory();
+      const item = cat?.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      openModal({
+        title: 'Editar Produto',
+        bodyHTML: `
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Nome do Produto</label>
+              <input type="text" id="edit-shop-name" value="${escapeHTML(item.name)}" class="w-full px-3 py-2 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Preço (R$)</label>
+                <input type="number" step="0.01" id="edit-shop-price" value="${item.price}" class="w-full px-3 py-2 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Tipo</label>
+                <select id="edit-shop-priority" class="w-full px-3 py-2 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm">
+                  <option value="need" ${item.priority === 'need' ? 'selected' : ''}>Preciso comprar</option>
+                  <option value="want" ${item.priority === 'want' ? 'selected' : ''}>Quero comprar</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Link da Loja</label>
+              <input type="url" id="edit-shop-link" value="${escapeHTML(item.link || '')}" class="w-full px-3 py-2 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">URL da Imagem</label>
+              <input type="url" id="edit-shop-img" value="${escapeHTML(item.image || '')}" class="w-full px-3 py-2 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm" />
+            </div>
+          </div>
+        `,
+        footerHTML: `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm">Cancelar</button>
+          <button onclick="saveEditedShoppingItem('${item.id}')" class="px-5 py-2 rounded-xl bg-plum-600 text-white text-sm font-bold">Salvar Alterações</button>
+        `
+      });
+    }
+
+    function saveEditedShoppingItem(itemId) {
+      const cat = getActiveCategory();
+      const item = cat?.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      const name = document.getElementById('edit-shop-name').value.trim();
+      if (name) item.name = name;
+      item.price = parseFloat(document.getElementById('edit-shop-price').value) || 0;
+      item.priority = document.getElementById('edit-shop-priority').value;
+      item.link = document.getElementById('edit-shop-link').value.trim();
+      const img = document.getElementById('edit-shop-img').value.trim();
+      if (img) item.image = img;
+
+      saveState();
+      closeModal();
+      renderShopping();
+      showToast('Produto atualizado!');
+    }
+
+    function deleteShoppingItem(itemId) {
+      const cat = getActiveCategory();
+      if (!cat) return;
+      cat.items = cat.items.filter(i => i.id !== itemId);
+      saveState();
+      renderShopping();
+      showToast('Item removido da lista.');
+    }
+
+    function setShopFilter(filter) {
+      appState.shopping.filter = filter;
+      saveState();
+      renderShopping();
+    }
+
+    function renderShopping() {
+      const tabsContainer = document.getElementById('shopping-categories-tabs');
+      const cats = appState.shopping.categories;
+      const activeCat = getActiveCategory();
+
+      tabsContainer.innerHTML = cats.map(c => {
+        const isActive = activeCat && c.id === activeCat.id;
+        return `
+          <button onclick="selectShoppingCategory('${c.id}')"
+            class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition ${isActive
+              ? 'bg-plum-600 text-white shadow-md shadow-plum-600/25'
+              : 'glass-panel text-plum-800 dark:text-plum-200 hover:border-plum-400'}">
+            <i class="ph-duotone ${c.icon} text-lg"></i>
+            <span>${escapeHTML(c.name)}</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-plum-100 dark:bg-plum-800 text-plum-700 dark:text-plum-300'}">${c.items.length}</span>
+          </button>
+        `;
+      }).join('');
+
+      if (!activeCat) return;
+
+      document.getElementById('active-cat-name').textContent = activeCat.name;
+      document.getElementById('active-cat-icon').innerHTML = `<i class="ph-duotone ${activeCat.icon}"></i>`;
+      document.getElementById('active-cat-stats').textContent = `${activeCat.items.length} produto(s) nesta categoria`;
+
+      // Cálculos da categoria
+      const needTotal = activeCat.items.filter(i => !i.bought && i.priority === 'need').reduce((s, i) => s + (Number(i.price) || 0), 0);
+      const wantTotal = activeCat.items.filter(i => !i.bought && i.priority === 'want').reduce((s, i) => s + (Number(i.price) || 0), 0);
+      const boughtTotal = activeCat.items.filter(i => i.bought).reduce((s, i) => s + (Number(i.price) || 0), 0);
+
+      document.getElementById('shop-total-need').textContent = formatBRL(needTotal);
+      document.getElementById('shop-total-want').textContent = formatBRL(wantTotal);
+      document.getElementById('shop-total-bought').textContent = formatBRL(boughtTotal);
+
+      // Botões de filtro
+      document.querySelectorAll('.shop-filter-btn').forEach(btn => {
+        const active = btn.dataset.shopFilter === appState.shopping.filter;
+        btn.className = active
+          ? 'shop-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-plum-600 text-white'
+          : 'shop-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-plum-100 dark:bg-plum-900 text-plum-700 dark:text-plum-300';
+      });
+
+      const filteredItems = activeCat.items.filter(item => {
+        if (appState.shopping.filter === 'all') return true;
+        return item.priority === appState.shopping.filter;
+      });
+
+      const grid = document.getElementById('shopping-items-grid');
+      if (filteredItems.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-gray-400 dark:text-plum-400">Nenhum produto encontrado nesta visualização. Adicione um item acima!</div>`;
+      } else {
+        grid.innerHTML = filteredItems.map(item => `
+          <div class="rounded-2xl border overflow-hidden flex flex-col justify-between transition group ${item.bought
+            ? 'bg-gray-50/70 dark:bg-plum-950/40 border-gray-200 dark:border-plum-800/50 opacity-75'
+            : 'bg-white dark:bg-plum-900/40 border-plum-100 dark:border-plum-800 hover:shadow-lg hover:border-plum-300 dark:hover:border-plum-600'}">
+            <div>
+              <!-- Imagem do Produto -->
+              <div class="relative h-40 bg-plum-950 overflow-hidden">
+                <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}"
+                  onerror="this.src='https://placehold.co/400x260/4C1D95/E9D5FF?text=Produto'"
+                  class="w-full h-full object-cover group-hover:scale-105 transition duration-300 ${item.bought ? 'grayscale' : ''}" />
+
+                <!-- Badge Preciso vs Quero -->
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg text-[11px] font-bold shadow-sm ${item.priority === 'need'
+                  ? 'bg-rose-600 text-white'
+                  : 'bg-plum-600 text-white'}">
+                  ${item.priority === 'need' ? 'Preciso comprar' : 'Quero comprar'}
+                </span>
+
+                <!-- Checkbox Comprado -->
+                <button onclick="toggleShoppingItemBought('${item.id}')" title="${item.bought ? 'Desmarcar comprado' : 'Marcar como comprado'}"
+                  class="absolute top-2.5 right-2.5 w-8 h-8 rounded-xl flex items-center justify-center shadow-md transition ${item.bought
+                    ? 'bg-emerald-500 text-white'
+                    : 'bg-white/90 text-plum-900 hover:bg-emerald-500 hover:text-white'}">
+                  <i class="ph-bold ph-check text-base"></i>
+                </button>
+              </div>
+
+              <!-- Conteúdo do Card -->
+              <div class="p-4">
+                <h4 class="font-bold text-sm text-plum-950 dark:text-white line-clamp-2 ${item.bought ? 'line-through text-gray-500' : ''}">
+                  ${escapeHTML(item.name)}
+                </h4>
+
+                <!-- Preço Editável Inline -->
+                <div class="mt-2.5 flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-plum-500">R$</span>
+                  <input type="number" step="0.01" value="${Number(item.price).toFixed(2)}"
+                    onchange="updateShoppingItemPrice('${item.id}', this.value)"
+                    title="Altere o valor caso o preço mude"
+                    class="w-28 px-2 py-1 rounded-lg bg-plum-50 dark:bg-plum-950 border border-transparent hover:border-plum-300 focus:border-plum-500 focus:outline-none text-base font-extrabold text-plum-800 dark:text-plum-100" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Rodapé do Card: Link & Ações -->
+            <div class="px-4 py-3 bg-plum-50/50 dark:bg-plum-950/50 border-t border-plum-100 dark:border-plum-800/70 flex items-center justify-between gap-2">
+              ${item.link
+                ? `<a href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 text-xs font-bold text-plum-600 dark:text-plum-300 hover:text-fuchsia-600 transition">
+                    <i class="ph-bold ph-arrow-square-out text-sm"></i> Ver na loja
+                   </a>`
+                : `<span class="text-[11px] text-gray-400">Sem link</span>`}
+
+              <div class="flex items-center gap-1">
+                <button onclick="editShoppingItemModal('${item.id}')" class="p-1.5 rounded-lg text-gray-500 hover:text-plum-600 hover:bg-plum-100 dark:hover:bg-plum-800 transition" title="Editar item">
+                  <i class="ph ph-pencil-simple text-base"></i>
+                </button>
+                <button onclick="deleteShoppingItem('${item.id}')" class="p-1.5 rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Excluir item">
+                  <i class="ph ph-trash text-base"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      updateSidebarQuickSummary();
+    }
+
+    /* =====================================================================
+       3. MÓDULO DE ORGANIZAÇÃO DE AFAZERES (TAREFAS)
+       ===================================================================== */
+    function addTask(e) {
+      e.preventDefault();
+      const title = document.getElementById('task-title').value.trim();
+      const type = document.getElementById('task-type').value;
+      const date = document.getElementById('task-date').value;
+      const time = document.getElementById('task-time').value;
+
+      if (!title) return;
+
+      appState.tasks.list.unshift({
+        id: 'tsk-' + Date.now(),
+        title,
+        type,
+        date,
+        time,
+        done: false
+      });
+
+      document.getElementById('task-title').value = '';
+      document.getElementById('task-date').value = '';
+      document.getElementById('task-time').value = '';
+
+      saveState();
+      renderTasks();
+      showToast('Afazer adicionado!');
+    }
+
+    function toggleTaskDone(id) {
+      const task = appState.tasks.list.find(t => t.id === id);
+      if (task) {
+        task.done = !task.done;
+        saveState();
+        renderTasks();
+      }
+    }
+
+    function deleteTask(id) {
+      appState.tasks.list = appState.tasks.list.filter(t => t.id !== id);
+      saveState();
+      renderTasks();
+      showToast('Tarefa removida.');
+    }
+
+    function clearCompletedTasks() {
+      const before = appState.tasks.list.length;
+      appState.tasks.list = appState.tasks.list.filter(t => !t.done);
+      if (appState.tasks.list.length < before) {
+        saveState();
+        renderTasks();
+        showToast('Tarefas concluídas removidas!');
+      }
+    }
+
+    function setTaskFilter(filter) {
+      appState.tasks.filter = filter;
+      saveState();
+      renderTasks();
+    }
+
+    function formatTaskWhen(dateStr, timeStr) {
+      if (!dateStr) return { label: 'Quando puder (Sem data)', urgent: false };
+      const today = new Date().toISOString().slice(0, 10);
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+
+      let dateLabel = '';
+      let urgent = false;
+      if (dateStr === today) {
+        dateLabel = 'Hoje';
+        urgent = true;
+      } else if (dateStr === tomorrow) {
+        dateLabel = 'Amanhã';
+      } else {
+        dateLabel = new Date(dateStr + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+        if (dateStr < today) {
+          dateLabel += ' (Atrasado)';
+          urgent = true;
+        }
+      }
+
+      if (timeStr) dateLabel += ` às ${timeStr}`;
+      return { label: dateLabel, urgent };
+    }
+
+    function renderTasks() {
+      const typeFilter = appState.tasks.filter;
+      const statusFilter = document.getElementById('task-status-filter')?.value || 'all';
+
+      document.querySelectorAll('.task-filter-btn').forEach(btn => {
+        const active = btn.dataset.taskFilter === typeFilter;
+        btn.className = active
+          ? 'task-filter-btn px-3.5 py-2 rounded-xl font-semibold bg-plum-600 text-white'
+          : 'task-filter-btn px-3.5 py-2 rounded-xl font-semibold bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-800 text-plum-700 dark:text-plum-200';
+      });
+
+      const pendingCount = appState.tasks.list.filter(t => !t.done).length;
+      document.getElementById('tasks-summary-badge').textContent = `${pendingCount} pendente(s)`;
+
+      let filtered = appState.tasks.list.filter(t => {
+        if (typeFilter !== 'all' && t.type !== typeFilter) return false;
+        if (statusFilter === 'pending' && t.done) return false;
+        if (statusFilter === 'done' && !t.done) return false;
+        return true;
+      });
+
+      // Ordenar: pendentes primeiro, depois por data
+      filtered.sort((a, b) => {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        if (a.date && b.date) return a.date.localeCompare(b.date);
+        if (a.date) return -1;
+        if (b.date) return 1;
+        return 0;
+      });
+
+      const container = document.getElementById('tasks-list-container');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="glass-panel rounded-2xl p-10 text-center text-sm text-gray-400 dark:text-plum-400">Nenhuma tarefa encontrada com os filtros atuais.</div>`;
+      } else {
+        container.innerHTML = filtered.map(task => {
+          const whenInfo = formatTaskWhen(task.date, task.time);
+          return `
+            <div class="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3 transition ${task.done ? 'opacity-65' : 'hover:border-plum-400'}">
+              <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+                <button onclick="toggleTaskDone('${task.id}')"
+                  class="mt-0.5 sm:mt-0 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${task.done
+                    ? 'bg-plum-600 border-plum-600 text-white'
+                    : 'border-plum-300 dark:border-plum-600 hover:border-plum-500'}">
+                  ${task.done ? '<i class="ph-bold ph-check text-xs"></i>' : ''}
+                </button>
+
+                <div class="min-w-0">
+                  <div class="text-sm sm:text-base font-semibold ${task.done ? 'line-through text-gray-400 dark:text-plum-400' : 'text-plum-950 dark:text-white'}">
+                    ${escapeHTML(task.title)}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 mt-1.5 text-xs">
+                    <span class="px-2.5 py-0.5 rounded-md font-bold ${task.type === 'need'
+                      ? 'bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300'
+                      : 'bg-plum-100 dark:bg-plum-800 text-plum-700 dark:text-plum-200'}">
+                      ${task.type === 'need' ? 'Preciso fazer' : 'Quero fazer'}
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md ${whenInfo.urgent && !task.done
+                      ? 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 font-semibold'
+                      : 'bg-gray-100 dark:bg-plum-950 text-gray-600 dark:text-plum-300'}">
+                      <i class="ph ph-clock"></i> ${whenInfo.label}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="deleteTask('${task.id}')" class="p-2 rounded-xl text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition shrink-0">
+                <i class="ph ph-trash text-lg"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      updateSidebarQuickSummary();
+    }
+
+    /* =====================================================================
+       4. MÓDULO DE ANOTAÇÕES PARA ESTUDOS (EDITOR RICO)
+       ===================================================================== */
+    function getActiveNote() {
+      const list = appState.notes.list;
+      if (!list.length) return null;
+      let note = list.find(n => n.id === appState.notes.activeNoteId);
+      if (!note) {
+        note = list[0];
+        appState.notes.activeNoteId = note.id;
+      }
+      return note;
+    }
+
+    function createNewNote() {
+      const newNote = {
+        id: 'note-' + Date.now(),
+        subject: 'Geral',
+        title: 'Nova Anotação de Estudo',
+        updatedAt: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
+        content: '<p>Escreva seus tópicos, resumos ou cole imagens aqui...</p>'
+      };
+      appState.notes.list.unshift(newNote);
+      appState.notes.activeNoteId = newNote.id;
+      saveState();
+      renderNotesList();
+      loadActiveNoteIntoEditor();
+      showToast('Nova anotação criada!');
+    }
+
+    function selectNote(noteId) {
+      appState.notes.activeNoteId = noteId;
+      saveState();
+      renderNotesList();
+      loadActiveNoteIntoEditor();
+    }
+
+    function loadActiveNoteIntoEditor() {
+      const note = getActiveNote();
+      if (!note) return;
+
+      document.getElementById('note-subject-input').value = note.subject || '';
+      document.getElementById('note-title-input').value = note.title || '';
+      document.getElementById('note-editor').innerHTML = note.content || '';
+      document.getElementById('note-updated-at').textContent = `Editado: ${note.updatedAt}`;
+      updateWordCount();
+    }
+
+    function saveCurrentNote() {
+      const note = getActiveNote();
+      if (!note) return;
+
+      note.subject = document.getElementById('note-subject-input').value;
+      note.title = document.getElementById('note-title-input').value || 'Sem título';
+      note.content = document.getElementById('note-editor').innerHTML;
+      note.updatedAt = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+
+      document.getElementById('note-updated-at').textContent = `Salvo às ${note.updatedAt.split(' ')[1] || note.updatedAt}`;
+      updateWordCount();
+      saveState();
+      renderNotesList();
+    }
+
+    function updateWordCount() {
+      const text = document.getElementById('note-editor').innerText || '';
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      document.getElementById('note-word-count').textContent = `${words} palavra(s)`;
+    }
+
+    function deleteCurrentNote() {
+      const note = getActiveNote();
+      if (!note) return;
+      if (appState.notes.list.length <= 1) {
+        showToast('Mantenha pelo menos uma anotação no caderno.', 'error');
+        return;
+      }
+      appState.notes.list = appState.notes.list.filter(n => n.id !== note.id);
+      appState.notes.activeNoteId = appState.notes.list[0].id;
+      saveState();
+      renderNotesList();
+      loadActiveNoteIntoEditor();
+      showToast('Anotação excluída.');
+    }
+
+    function execEditorCmd(command, value = null) {
+      document.getElementById('note-editor').focus();
+      document.execCommand(command, false, value);
+      saveCurrentNote();
+    }
+
+    function execEditorBlock(tag) {
+      document.getElementById('note-editor').focus();
+      document.execCommand('formatBlock', false, tag);
+      saveCurrentNote();
+    }
+
+    function highlightSelection() {
+      document.getElementById('note-editor').focus();
+      document.execCommand('hiliteColor', false, '#E9D5FF');
+      saveCurrentNote();
+    }
+
+    function insertImageFromFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const editor = document.getElementById('note-editor');
+        editor.focus();
+        const imgHTML = `<img src="${evt.target.result}" alt="Imagem de estudo" style="width: 85%;" /><p><br></p>`;
+        document.execCommand('insertHTML', false, imgHTML);
+        saveCurrentNote();
+        showToast('Imagem inserida na anotação!');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function promptInsertImageUrl() {
+      openModal({
+        title: 'Inserir Imagem por Link',
+        bodyHTML: `
+          <div>
+            <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Cole a URL da imagem</label>
+            <input type="url" id="note-img-url-input" placeholder="https://exemplo.com/diagrama.png"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm" />
+          </div>
+        `,
+        footerHTML: `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm">Cancelar</button>
+          <button onclick="confirmInsertNoteImgUrl()" class="px-5 py-2 rounded-xl bg-plum-600 text-white text-sm font-bold">Inserir</button>
+        `
+      });
+    }
+
+    function confirmInsertNoteImgUrl() {
+      const url = document.getElementById('note-img-url-input')?.value.trim();
+      if (!url) return;
+      closeModal();
+      const editor = document.getElementById('note-editor');
+      editor.focus();
+      document.execCommand('insertHTML', false, `<img src="${escapeHTML(url)}" alt="Imagem" style="width: 85%;" /><p><br></p>`);
+      saveCurrentNote();
+    }
+
+    // Permite redimensionar imagens clicando nelas dentro do editor
+    document.addEventListener('click', function(e) {
+      if (e.target && e.target.tagName === 'IMG' && e.target.closest('#note-editor')) {
+        const img = e.target;
+        const currentWidth = img.style.width || '85%';
+        const nextWidth = currentWidth === '85%' ? '50%' : currentWidth === '50%' ? '100%' : '85%';
+        img.style.width = nextWidth;
+        saveCurrentNote();
+        showToast(`Tamanho da imagem ajustado para ${nextWidth}`);
+      }
+    });
+
+    function renderNotesList() {
+      const query = (document.getElementById('notes-search')?.value || '').toLowerCase().trim();
+      const activeNote = getActiveNote();
+
+      const filtered = appState.notes.list.filter(n => {
+        if (!query) return true;
+        return (n.title || '').toLowerCase().includes(query) ||
+               (n.subject || '').toLowerCase().includes(query) ||
+               (n.content || '').toLowerCase().includes(query);
+      });
+
+      const listEl = document.getElementById('notes-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-6 text-xs text-gray-400">Nenhuma anotação encontrada.</div>`;
+      } else {
+        listEl.innerHTML = filtered.map(n => {
+          const isSelected = activeNote && n.id === activeNote.id;
+          return `
+            <button onclick="selectNote('${n.id}')"
+              class="w-full text-left p-3.5 rounded-xl border transition ${isSelected
+                ? 'bg-plum-600 text-white border-plum-600 shadow-md'
+                : 'bg-plum-50/50 dark:bg-plum-950/60 border-plum-100 dark:border-plum-800 hover:border-plum-400'}">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${isSelected
+                  ? 'bg-white/20 text-white'
+                  : 'bg-plum-200/70 dark:bg-plum-800 text-plum-800 dark:text-plum-200'}">
+                  ${escapeHTML(n.subject || 'Geral')}
+                </span>
+                <span class="text-[10px] ${isSelected ? 'text-plum-200' : 'text-gray-400'}">${escapeHTML(n.updatedAt)}</span>
+              </div>
+              <div class="font-bold text-sm truncate ${isSelected ? 'text-white' : 'text-plum-950 dark:text-white'}">
+                ${escapeHTML(n.title || 'Sem título')}
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    /* =====================================================================
+       RESUMO LATERAL & BACKUP JSON (EXPORTAR / IMPORTAR / RESET)
+       ===================================================================== */
+    function updateSidebarQuickSummary() {
+      const salary = Number(appState.finances.salary) || 0;
+      const currentMoney = Number(appState.finances.currentMoney) || 0;
+      const fixedList = appState.finances.fixedExpenses;
+      const varList = appState.finances.variableExpenses;
+
+      const totalFixed = fixedList.reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
+      const unpaidFixed = fixedList.filter(i => !i.paid).reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
+      const totalVar = varList.reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
+
+      const leftNow = currentMoney - unpaidFixed;
+      const leftMonth = salary - (totalFixed + totalVar);
+
+      document.getElementById('sidebar-left-now').textContent = formatBRL(leftNow);
+      document.getElementById('sidebar-left-month').textContent = formatBRL(leftMonth);
+
+      const pendingTasks = appState.tasks.list.filter(t => !t.done).length;
+      document.getElementById('sidebar-tasks-count').textContent = pendingTasks;
+
+      const pendingShop = appState.shopping.categories.reduce((acc, c) => acc + c.items.filter(i => !i.bought).length, 0);
+      document.getElementById('sidebar-shop-count').textContent = pendingShop;
+    }
+
+    function exportData() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ametista-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON baixado com sucesso!');
+    }
+
+    function importData(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (parsed && parsed.finances && parsed.shopping) {
+            appState = parsed;
+            saveState();
+            bootApp();
+            showToast('Backup restaurado com sucesso!');
+          } else {
+            showToast('Arquivo JSON inválido.', 'error');
+          }
+        } catch (err) {
+          showToast('Erro ao ler o arquivo JSON.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function confirmResetDemo() {
+      openModal({
+        title: 'Gerenciar Dados',
+        bodyHTML: `<p>Escolha se deseja restaurar os exemplos iniciais ou começar tudo do zero:</p>`,
+        footerHTML: `
+          <button onclick="closeModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium">Cancelar</button>
+          <button onclick="clearAllBlank()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Zerar Tudo</button>
+          <button onclick="restoreDemoData()" class="px-3.5 py-2 rounded-xl bg-plum-600 text-white text-xs font-bold">Restaurar Exemplos</button>
+        `
+      });
+    }
+
+    function restoreDemoData() {
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      closeModal();
+      bootApp();
+      showToast('Exemplos iniciais restaurados!');
+    }
+
+    function clearAllBlank() {
+      appState = {
+        theme: appState.theme,
+        activeTab: appState.activeTab,
+        finances: { salary: 0, currentMoney: 0, fixedExpenses: [], variableExpenses: [] },
+        shopping: {
+          activeCategoryId: 'cat-default',
+          filter: 'all',
+          categories: [{ id: 'cat-default', name: 'Geral', icon: 'ph-shopping-bag', items: [] }]
+        },
+        tasks: { filter: 'all', list: [] },
+        notes: {
+          activeNoteId: 'note-blank',
+          list: [{ id: 'note-blank', subject: 'Estudos', title: 'Minhas Anotações', updatedAt: 'Hoje', content: '' }]
+        }
+      };
+      saveState();
+      closeModal();
+      bootApp();
+      showToast('Todos os campos foram zerados!');
+    }
+
+    /* =====================================================================
+       INICIALIZAÇÃO DA APLICAÇÃO
+       ===================================================================== */
+    function bootApp() {
+      applyTheme();
+      switchTab(appState.activeTab || 'financas');
+      initFinanceInputs();
+      renderShopping();
+      renderTasks();
+      renderNotesList();
+      loadActiveNoteIntoEditor();
+      updateSidebarQuickSummary();
+    }
+
+    window.addEventListener('DOMContentLoaded', bootApp);
+  </script>
+</body>
+</html>
