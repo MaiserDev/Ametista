@@ -82,7 +82,7 @@
       background: rgba(124, 58, 237, 0.55);
     }
 
-    /* Estilos do Editor Rico de Estudos */
+    /* Estilos do Editor Rico do Diário */
     #note-editor {
       min-height: 360px;
       outline: none;
@@ -148,6 +148,11 @@
     .glass-panel {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
     }
 
     @keyframes fadeSlide {
@@ -219,8 +224,8 @@
           </button>
 
           <button onclick="switchTab('estudos')" data-tab="estudos" class="nav-btn flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap text-plum-200 hover:bg-white/10 hover:text-white">
-            <i class="ph-duotone ph-notebook text-xl"></i>
-            <span>Estudos</span>
+            <i class="ph-duotone ph-book-bookmark text-xl"></i>
+            <span>Diário</span>
           </button>
         </nav>
 
@@ -232,7 +237,7 @@
           </div>
           <div class="space-y-2.5 text-xs">
             <div class="flex justify-between items-center">
-              <span class="text-plum-200">Sobrou hoje:</span>
+              <span class="text-plum-200">Sobrou do guardado:</span>
               <span id="sidebar-left-now" class="font-bold text-emerald-300">R$ 0,00</span>
             </div>
             <div class="flex justify-between items-center">
@@ -305,7 +310,7 @@
             </div>
           </div>
 
-          <!-- Entradas Principais: Salário Mensal & Dinheiro Atual -->
+          <!-- Entradas Principais: Salário Mensal & Dinheiro Guardado -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="glass-panel rounded-2xl p-5 shadow-sm relative overflow-hidden">
               <div class="absolute right-0 top-0 w-24 h-24 bg-plum-500/10 rounded-bl-full pointer-events-none"></div>
@@ -323,14 +328,14 @@
             <div class="glass-panel rounded-2xl p-5 shadow-sm relative overflow-hidden">
               <div class="absolute right-0 top-0 w-24 h-24 bg-fuchsia-500/10 rounded-bl-full pointer-events-none"></div>
               <label for="input-current-money" class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-fuchsia-600 dark:text-fuchsia-300 mb-2">
-                <i class="ph-fill ph-bank text-base"></i> Dinheiro que Tenho Hoje (Conta/Carteira)
+                <i class="ph-fill ph-piggy-bank text-base"></i> Dinheiro Guardado (Reserva)
               </label>
               <div class="relative flex items-center">
                 <span class="absolute left-4 text-lg font-bold text-fuchsia-500">R$</span>
                 <input type="number" step="0.01" id="input-current-money" oninput="updateFinanceBase()" placeholder="0,00"
                   class="w-full pl-12 pr-4 py-3 rounded-xl bg-fuchsia-50/50 dark:bg-plum-950/80 border border-plum-200 dark:border-plum-800 text-xl font-extrabold text-plum-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-fuchsia-500 transition" />
               </div>
-              <p class="text-xs text-gray-500 dark:text-plum-400 mt-2">Quanto você possui disponível na conta neste exato momento.</p>
+              <p class="text-xs text-gray-500 dark:text-plum-400 mt-2">Sua reserva pessoal. Só é descontada se você marcar um gasto como pago com o guardado.</p>
             </div>
           </div>
 
@@ -366,14 +371,14 @@
               <div class="text-[11px] text-gray-500 dark:text-plum-400 mt-1">Fixos + Variáveis</div>
             </div>
 
-            <!-- Quanto Sobrou do Dinheiro Atual -->
+            <!-- Quanto Sobrou do Dinheiro Guardado -->
             <div class="rounded-2xl p-4 bg-gradient-to-br from-plum-700 to-plum-900 text-white shadow-lg shadow-plum-900/20">
               <div class="flex items-center justify-between text-xs text-plum-200 mb-1">
-                <span>Sobrou Hoje (Livre)</span>
-                <i class="ph-fill ph-wallet text-plum-300 text-lg"></i>
+                <span>Sobrou do Guardado</span>
+                <i class="ph-fill ph-piggy-bank text-plum-300 text-lg"></i>
               </div>
               <div id="stat-left-now" class="text-xl font-extrabold">R$ 0,00</div>
-              <div class="text-[11px] text-plum-200/80 mt-1">Saldo atual - fixos pendentes</div>
+              <div id="stat-saved-used-sub" class="text-[11px] text-plum-200/80 mt-1">Intacto (R$ 0,00 usado)</div>
             </div>
 
             <!-- Quanto Vai Sobrar no Mês -->
@@ -453,22 +458,32 @@
               </div>
 
               <!-- Form Adicionar Gasto Variável -->
-              <form onsubmit="addVariableExpense(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-4 p-3.5 rounded-xl bg-fuchsia-50/50 dark:bg-plum-950/60 border border-plum-100 dark:border-plum-800/70">
-                <input type="text" id="var-name" required placeholder="Ex: Mercado, Lanche, Uber..."
-                  class="sm:col-span-4 px-3 py-2 rounded-lg bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500" />
-                <input type="number" step="0.01" id="var-amount" required placeholder="Valor (R$)"
-                  class="sm:col-span-3 px-3 py-2 rounded-lg bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500" />
-                <select id="var-category" class="sm:col-span-3 px-2.5 py-2 rounded-lg bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
-                  <option value="Alimentação">Alimentação</option>
-                  <option value="Lazer">Lazer</option>
-                  <option value="Transporte">Transporte</option>
-                  <option value="Saúde">Saúde</option>
-                  <option value="Compras">Compras</option>
-                  <option value="Outros">Outros</option>
-                </select>
-                <button type="submit" class="sm:col-span-2 py-2 px-3 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-semibold text-sm flex items-center justify-center gap-1 transition shadow-sm">
-                  <i class="ph-bold ph-plus"></i> Add
-                </button>
+              <form onsubmit="addVariableExpense(event)" class="space-y-2.5 mb-4 p-3.5 rounded-xl bg-fuchsia-50/50 dark:bg-plum-950/60 border border-plum-100 dark:border-plum-800/70">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                  <input type="text" id="var-name" required placeholder="Ex: Mercado, Lanche, Uber..."
+                    class="sm:col-span-4 px-3 py-2 rounded-lg bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500" />
+                  <input type="number" step="0.01" id="var-amount" required placeholder="Valor (R$)"
+                    class="sm:col-span-3 px-3 py-2 rounded-lg bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500" />
+                  <input type="date" id="var-date"
+                    class="sm:col-span-3 px-2.5 py-2 rounded-lg bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-500" />
+                  <button type="submit" class="sm:col-span-2 py-2 px-3 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-semibold text-sm flex items-center justify-center gap-1 transition shadow-sm">
+                    <i class="ph-bold ph-plus"></i> Add
+                  </button>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <select id="var-category" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-xs focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+                    <option value="Alimentação">Alimentação</option>
+                    <option value="Lazer">Lazer</option>
+                    <option value="Transporte">Transporte</option>
+                    <option value="Saúde">Saúde</option>
+                    <option value="Compras">Compras</option>
+                    <option value="Outros">Outros</option>
+                  </select>
+                  <label class="inline-flex items-center gap-2 text-xs font-medium text-plum-800 dark:text-plum-200 cursor-pointer select-none">
+                    <input type="checkbox" id="var-use-saved" class="w-4 h-4 rounded accent-fuchsia-600">
+                    <span>Descontar do dinheiro guardado</span>
+                  </label>
+                </div>
               </form>
 
               <!-- Lista de Gastos Variáveis -->
@@ -481,25 +496,30 @@
         <!-- ========================================================= -->
         <!-- SEÇÃO 2: ORGANIZAÇÃO DE COMPRAS (LISTAS POR CATEGORIA)    -->
         <!-- ========================================================= -->
-        <section id="section-compras" class="tab-section hidden animate-view space-y-6">
+        <section id="section-compras" class="tab-section hidden animate-view space-y-6 overflow-x-hidden">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-plum-950 dark:text-white">Listas de Compras</h2>
               <p class="text-sm text-gray-500 dark:text-plum-300">Separe por categorias, acompanhe preços variáveis, links e fotos.</p>
             </div>
-            <button onclick="openNewCategoryModal()" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white font-semibold text-sm flex items-center gap-2 shadow-md shadow-plum-600/20 transition">
-              <i class="ph-bold ph-folder-plus text-lg"></i> Nova Categoria
-            </button>
+            <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+              <button onclick="openNewCategoryModal()" class="px-4 py-2.5 rounded-xl bg-plum-100 dark:bg-plum-800 hover:bg-plum-200 dark:hover:bg-plum-700 text-plum-800 dark:text-plum-100 font-semibold text-sm flex items-center gap-2 transition">
+                <i class="ph-bold ph-folder-plus text-lg"></i> Nova Categoria
+              </button>
+              <button onclick="openAddShoppingItemModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-plum-600 to-fuchsia-600 hover:from-plum-700 hover:to-fuchsia-700 text-white font-semibold text-sm flex items-center gap-2 shadow-md shadow-plum-600/20 transition">
+                <i class="ph-bold ph-plus-circle text-lg"></i> Adicionar Item
+              </button>
+            </div>
           </div>
 
           <!-- Abas de Categorias de Compras -->
-          <div class="flex items-center gap-2 overflow-x-auto pb-2" id="shopping-categories-tabs"></div>
+          <div class="flex items-center gap-2 overflow-x-auto pb-2 max-w-full" id="shopping-categories-tabs"></div>
 
           <!-- Painel da Categoria Selecionada -->
-          <div class="glass-panel rounded-2xl p-5">
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 overflow-hidden">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-plum-100 dark:border-plum-800">
               <div class="flex items-center gap-3">
-                <div id="active-cat-icon" class="w-12 h-12 rounded-2xl bg-plum-100 dark:bg-plum-800 text-plum-600 dark:text-plum-200 flex items-center justify-center text-2xl">
+                <div id="active-cat-icon" class="w-12 h-12 rounded-2xl bg-plum-100 dark:bg-plum-800 text-plum-600 dark:text-plum-200 flex items-center justify-center text-2xl shrink-0">
                   <i class="ph-duotone ph-shopping-bag"></i>
                 </div>
                 <div>
@@ -530,51 +550,9 @@
               </div>
             </div>
 
-            <!-- Formulário para Adicionar Produto na Categoria -->
-            <form onsubmit="addShoppingItem(event)" class="mt-5 p-4 rounded-2xl bg-plum-50/60 dark:bg-plum-950/60 border border-plum-100 dark:border-plum-800/70 space-y-3">
-              <div class="text-xs font-bold uppercase tracking-wider text-plum-700 dark:text-plum-300 flex items-center gap-1.5">
-                <i class="ph-bold ph-plus-circle"></i> Adicionar Produto nesta Lista
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-                <div class="lg:col-span-4">
-                  <input type="text" id="shop-item-name" required placeholder="Nome do produto *"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
-                </div>
-                <div class="lg:col-span-2">
-                  <input type="number" step="0.01" id="shop-item-price" placeholder="Preço (R$)"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
-                </div>
-                <div class="lg:col-span-2">
-                  <select id="shop-item-priority" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-plum-500">
-                    <option value="need">Preciso comprar</option>
-                    <option value="want">Quero comprar</option>
-                  </select>
-                </div>
-                <div class="lg:col-span-4">
-                  <input type="url" id="shop-item-link" placeholder="Link da loja (https://...)"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
-                </div>
-              </div>
-
-              <!-- Linha de Imagem (URL ou Arquivo) + Botão Salvar -->
-              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <div class="flex-1 flex items-center gap-2">
-                  <input type="url" id="shop-item-img-url" placeholder="URL da imagem (opcional)"
-                    class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-plum-900 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
-                  <label class="px-3.5 py-2 rounded-xl bg-plum-100 dark:bg-plum-800 hover:bg-plum-200 dark:hover:bg-plum-700 text-plum-800 dark:text-plum-100 text-xs font-semibold cursor-pointer flex items-center gap-1.5 whitespace-nowrap transition">
-                    <i class="ph-bold ph-image"></i> <span id="shop-file-label">Enviar Foto</span>
-                    <input type="file" id="shop-item-img-file" accept="image/*" onchange="handleShopFileSelect(event)" class="hidden" />
-                  </label>
-                </div>
-                <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-plum-600 to-fuchsia-600 hover:from-plum-700 hover:to-fuchsia-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
-                  <i class="ph-bold ph-plus"></i> Adicionar Item
-                </button>
-              </div>
-            </form>
-
             <!-- Filtro Rápido dentro da Categoria -->
             <div class="flex flex-wrap items-center justify-between gap-2 mt-5 mb-4">
-              <div class="flex items-center gap-1.5 text-xs">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
                 <button onclick="setShopFilter('all')" data-shop-filter="all" class="shop-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-plum-600 text-white">Todos</button>
                 <button onclick="setShopFilter('need')" data-shop-filter="need" class="shop-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-plum-100 dark:bg-plum-900 text-plum-700 dark:text-plum-300">Preciso Comprar</button>
                 <button onclick="setShopFilter('want')" data-shop-filter="want" class="shop-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-plum-100 dark:bg-plum-900 text-plum-700 dark:text-plum-300">Quero Comprar</button>
@@ -588,35 +566,47 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- SEÇÃO 3: ORGANIZAÇÃO DE AFAZERES (TAREFAS)                -->
+        <!-- SEÇÃO 3: ORGANIZAÇÃO DE AFAZERES (TAREFAS POR CATEGORIA)  -->
         <!-- ========================================================= -->
         <section id="section-afazeres" class="tab-section hidden animate-view space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-plum-950 dark:text-white">Organização de Afazeres</h2>
-              <p class="text-sm text-gray-500 dark:text-plum-300">Separe o que você precisa fazer do que você quer fazer, com data e horário.</p>
+              <p class="text-sm text-gray-500 dark:text-plum-300">Separe por categorias, defina o que precisa ou quer fazer e quando vai realizar.</p>
             </div>
-            <div class="flex items-center gap-3 text-xs">
-              <span id="tasks-summary-badge" class="px-3.5 py-2 rounded-full bg-plum-100 dark:bg-plum-900 text-plum-800 dark:text-plum-200 font-semibold">
+            <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+              <button onclick="openNewTaskCategoryModal()" class="px-4 py-2 rounded-xl bg-plum-100 dark:bg-plum-800 hover:bg-plum-200 dark:hover:bg-plum-700 text-plum-800 dark:text-plum-100 font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition">
+                <i class="ph-bold ph-folder-plus text-base"></i> Nova Categoria
+              </button>
+              <span id="tasks-summary-badge" class="px-3.5 py-2 rounded-full bg-plum-600 text-white text-xs font-semibold">
                 0 pendentes
               </span>
             </div>
           </div>
 
+          <!-- Abas de Categorias de Afazeres -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 max-w-full" id="tasks-categories-tabs"></div>
+
           <!-- Formulário Nova Tarefa -->
           <div class="glass-panel rounded-2xl p-5">
             <form onsubmit="addTask(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3">
-              <div class="md:col-span-5">
+              <div class="md:col-span-4">
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-plum-600 dark:text-plum-300 mb-1">O que fazer?</label>
                 <input type="text" id="task-title" required placeholder="Ex: Estudar inglês, Marcar dentista, Jogar..."
                   class="w-full px-3.5 py-2.5 rounded-xl bg-plum-50/70 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
               </div>
 
-              <div class="md:col-span-3">
+              <div class="md:col-span-2">
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-plum-600 dark:text-plum-300 mb-1">Categoria</label>
+                <select id="task-category" class="w-full px-3 py-2.5 rounded-xl bg-plum-50/70 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-plum-500">
+                </select>
+              </div>
+
+              <div class="md:col-span-2">
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-plum-600 dark:text-plum-300 mb-1">Classificação</label>
                 <select id="task-type" class="w-full px-3 py-2.5 rounded-xl bg-plum-50/70 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-plum-500">
-                  <option value="need">Preciso fazer (Obrigação)</option>
-                  <option value="want">Quero fazer (Desejo/Meta)</option>
+                  <option value="need">Preciso fazer</option>
+                  <option value="want">Quero fazer</option>
                 </select>
               </div>
 
@@ -631,7 +621,7 @@
                 <div class="flex gap-2">
                   <input type="time" id="task-time"
                     class="w-full px-2.5 py-2.5 rounded-xl bg-plum-50/70 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
-                  <button type="submit" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center">
+                  <button type="submit" class="px-4 py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center shrink-0">
                     <i class="ph-bold ph-plus text-lg"></i>
                   </button>
                 </div>
@@ -664,54 +654,56 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- SEÇÃO 4: ANOTAÇÕES PARA ESTUDOS (CADERNO RICO)            -->
+        <!-- SEÇÃO 4: DIÁRIO PESSOAL (REGISTROS E REFLEXÕES)           -->
         <!-- ========================================================= -->
         <section id="section-estudos" class="tab-section hidden animate-view space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-plum-950 dark:text-white">Caderno de Estudos</h2>
-              <p class="text-sm text-gray-500 dark:text-plum-300">Organize resumos por matéria, formate textos e insira imagens de apoio.</p>
+              <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-plum-950 dark:text-white">Meu Diário</h2>
+              <p class="text-sm text-gray-500 dark:text-plum-300">Registre seu dia, pensamentos, metas e memórias com fotos e formatação livre.</p>
             </div>
             <button onclick="createNewNote()" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-plum-600 to-fuchsia-600 hover:from-plum-700 hover:to-fuchsia-700 text-white font-semibold text-sm flex items-center gap-2 shadow-md transition">
-              <i class="ph-bold ph-note-pencil text-lg"></i> Nova Anotação
+              <i class="ph-bold ph-pen-nib text-lg"></i> Nova Página no Diário
             </button>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-            <!-- Coluna Esquerda: Lista de Anotações & Busca -->
+            <!-- Coluna Esquerda: Lista de Páginas do Diário & Busca -->
             <div class="lg:col-span-4 glass-panel rounded-2xl p-4 space-y-3">
               <div class="relative">
                 <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-plum-400"></i>
-                <input type="text" id="notes-search" oninput="renderNotesList()" placeholder="Buscar anotação ou matéria..."
+                <input type="text" id="notes-search" oninput="renderNotesList()" placeholder="Buscar página, data ou humor..."
                   class="w-full pl-9 pr-3 py-2 rounded-xl bg-plum-50/70 dark:bg-plum-950 border border-plum-200 dark:border-plum-800 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
               </div>
 
               <div id="notes-list" class="space-y-2 max-h-[520px] overflow-y-auto pr-1"></div>
             </div>
 
-            <!-- Coluna Direita: Editor Rico -->
+            <!-- Coluna Direita: Editor Rico do Diário -->
             <div class="lg:col-span-8 glass-panel rounded-2xl overflow-hidden flex flex-col">
-              <!-- Cabeçalho da Nota -->
+              <!-- Cabeçalho da Página do Diário -->
               <div class="p-4 sm:p-5 border-b border-plum-100 dark:border-plum-800 space-y-3 bg-plum-50/40 dark:bg-plum-950/40">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                  <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[200px]">
                     <span class="px-2.5 py-1 rounded-lg bg-plum-600/15 text-plum-700 dark:text-plum-300 text-xs font-bold flex items-center gap-1">
-                      <i class="ph-fill ph-book-bookmark"></i> Matéria:
+                      <i class="ph-fill ph-sparkle"></i> Humor / Tag:
                     </span>
-                    <input type="text" id="note-subject-input" oninput="saveCurrentNote()" placeholder="Ex: Matemática, Programação..."
-                      class="flex-1 bg-transparent border-b border-plum-200 dark:border-plum-700 px-1 py-0.5 text-xs font-semibold text-plum-800 dark:text-plum-200 focus:outline-none focus:border-plum-500" />
+                    <input type="text" id="note-subject-input" oninput="saveCurrentNote()" placeholder="Ex: Gratidão, Produtivo, Reflexão..."
+                      class="flex-1 min-w-[120px] bg-transparent border-b border-plum-200 dark:border-plum-700 px-1 py-0.5 text-xs font-semibold text-plum-800 dark:text-plum-200 focus:outline-none focus:border-plum-500" />
+                    <input type="date" id="note-date-input" onchange="saveCurrentNote()"
+                      class="bg-white/70 dark:bg-plum-900/70 border border-plum-200 dark:border-plum-700 rounded-lg px-2 py-0.5 text-xs font-medium text-plum-800 dark:text-plum-200 focus:outline-none focus:border-plum-500" />
                   </div>
 
                   <div class="flex items-center gap-2">
                     <span id="note-updated-at" class="text-[11px] text-gray-400 dark:text-plum-400">Salvo</span>
-                    <button onclick="deleteCurrentNote()" class="p-2 rounded-xl text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Excluir esta anotação">
+                    <button onclick="deleteCurrentNote()" class="p-2 rounded-xl text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Excluir esta página">
                       <i class="ph ph-trash text-lg"></i>
                     </button>
                   </div>
                 </div>
 
-                <input type="text" id="note-title-input" oninput="saveCurrentNote()" placeholder="Título da anotação..."
+                <input type="text" id="note-title-input" oninput="saveCurrentNote()" placeholder="Título do seu dia ou registro..."
                   class="w-full bg-transparent text-xl sm:text-2xl font-display font-extrabold text-plum-950 dark:text-white focus:outline-none" />
               </div>
 
@@ -757,8 +749,8 @@
                 <div class="w-px h-5 bg-plum-200 dark:bg-plum-700 mx-1"></div>
 
                 <!-- Inserir Imagem por Upload -->
-                <label class="px-2.5 py-1.5 rounded-lg bg-plum-100 dark:bg-plum-800 hover:bg-plum-200 dark:hover:bg-plum-700 text-plum-800 dark:text-plum-100 text-xs font-semibold cursor-pointer flex items-center gap-1.5 transition" title="Inserir imagem do dispositivo">
-                  <i class="ph-bold ph-image"></i> Imagem
+                <label class="px-2.5 py-1.5 rounded-lg bg-plum-100 dark:bg-plum-800 hover:bg-plum-200 dark:hover:bg-plum-700 text-plum-800 dark:text-plum-100 text-xs font-semibold cursor-pointer flex items-center gap-1.5 transition" title="Inserir foto do dispositivo">
+                  <i class="ph-bold ph-image"></i> Foto
                   <input type="file" accept="image/*" onchange="insertImageFromFile(event)" class="hidden" />
                 </label>
 
@@ -770,11 +762,11 @@
 
               <!-- Área Editável -->
               <div id="note-editor" contenteditable="true" oninput="saveCurrentNote()"
-                data-placeholder="Comece a escrever suas anotações de estudo aqui... Você pode usar títulos, listas, marca-texto e colar ou enviar imagens!"
+                data-placeholder="Querido diário... Escreva sobre como foi o seu dia, suas ideias, planos ou adicione fotos especiais!"
                 class="p-5 sm:p-6 text-sm sm:text-base text-gray-800 dark:text-plum-100 flex-1"></div>
 
               <div class="px-5 py-2.5 bg-plum-50/50 dark:bg-plum-950/50 border-t border-plum-100 dark:border-plum-800 text-[11px] text-gray-500 dark:text-plum-400 flex justify-between">
-                <span>Dica: Clique em qualquer imagem inserida na nota para ajustar o tamanho.</span>
+                <span>Dica: Clique em qualquer foto inserida na página para ajustar o tamanho.</span>
                 <span id="note-word-count">0 palavras</span>
               </div>
             </div>
@@ -790,7 +782,7 @@
     /* =====================================================================
        ESTADO GLOBAL E DADOS INICIAIS (COM PERSISTÊNCIA EM LOCALSTORAGE)
        ===================================================================== */
-    const STORAGE_KEY = 'ametista_personal_org_v1';
+    const STORAGE_KEY = 'ametista_personal_org_v2';
 
     const DEFAULT_STATE = {
       theme: 'light',
@@ -806,9 +798,9 @@
           { id: 'fix-5', name: 'Energia Elétrica', amount: 165.00, day: 22, paid: false }
         ],
         variableExpenses: [
-          { id: 'var-1', name: 'Supermercado da Semana', amount: 342.50, category: 'Alimentação', date: new Date().toISOString().slice(0, 10) },
-          { id: 'var-2', name: 'Cinema e Lanche', amount: 88.00, category: 'Lazer', date: new Date().toISOString().slice(0, 10) },
-          { id: 'var-3', name: 'Uber / Transporte', amount: 46.80, category: 'Transporte', date: new Date().toISOString().slice(0, 10) }
+          { id: 'var-1', name: 'Supermercado da Semana', amount: 342.50, category: 'Alimentação', date: new Date().toISOString().slice(0, 10), useSaved: false },
+          { id: 'var-2', name: 'Cinema e Lanche', amount: 88.00, category: 'Lazer', date: new Date().toISOString().slice(0, 10), useSaved: false },
+          { id: 'var-3', name: 'Uber / Transporte', amount: 46.80, category: 'Transporte', date: new Date().toISOString().slice(0, 10), useSaved: false }
         ]
       },
       shopping: {
@@ -893,11 +885,14 @@
         ]
       },
       tasks: {
+        activeCategory: 'ALL',
+        categories: ['Pessoal', 'Trabalho', 'Casa', 'Estudos'],
         filter: 'all',
         list: [
           {
             id: 'tsk-1',
             title: 'Pagar fatura de energia elétrica antes do vencimento',
+            category: 'Casa',
             type: 'need',
             date: new Date().toISOString().slice(0, 10),
             time: '14:00',
@@ -905,7 +900,8 @@
           },
           {
             id: 'tsk-2',
-            title: 'Revisar resumo de estruturas de dados para a prova',
+            title: 'Revisar conteúdo para a apresentação da semana',
+            category: 'Trabalho',
             type: 'need',
             date: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
             time: '19:30',
@@ -914,6 +910,7 @@
           {
             id: 'tsk-3',
             title: 'Jogar 1 hora da campanha nova no fim de semana',
+            category: 'Pessoal',
             type: 'want',
             date: new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 10),
             time: '16:00',
@@ -922,6 +919,7 @@
           {
             id: 'tsk-4',
             title: 'Organizar arquivos da área de trabalho',
+            category: 'Estudos',
             type: 'want',
             date: '',
             time: '',
@@ -934,17 +932,19 @@
         list: [
           {
             id: 'note-1',
-            subject: 'Desenvolvimento Web',
-            title: 'Resumo: Arquitetura Moderna & Boas Práticas',
+            subject: 'Produtivo',
+            date: new Date().toISOString().slice(0, 10),
+            title: 'Organizando minha rotina e metas do mês',
             updatedAt: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
-            content: `<h1>Conceitos Fundamentais</h1><p>Organizar o estado da aplicação de forma previsível facilita a manutenção e garante que os dados fiquem sincronizados em toda a interface.</p><h2>Pontos-Chave para Revisar</h2><ul><li><strong>Persistência Local:</strong> Uso de <code>localStorage</code> com fallback seguro e exportação em JSON.</li><li><strong>Responsividade:</strong> Layouts fluidos que se adaptam de telas mobile até monitores widescreen.</li></ul><blockquote>"A constância nos estudos diários vale mais do que maratonas esporádicas."</blockquote>`
+            content: `<h1>Reflexões de Hoje</h1><p>Comecei a organizar melhor minhas finanças, listas de compras e prioridades da semana para ter mais tranquilidade e foco no que realmente importa.</p><h2>Coisas pelas quais sou grato(a)</h2><ul><li><strong>Constância:</strong> Pequenos passos todos os dias geram grandes resultados.</li><li><strong>Clareza:</strong> Ter um espaço só meu para registrar ideias e memórias.</li></ul><blockquote>"Organizar a rotina é liberar espaço na mente para viver melhor."</blockquote>`
           },
           {
             id: 'note-2',
-            subject: 'Finanças & Planejamento',
-            title: 'Regra 50 / 30 / 20 Aplicada',
+            subject: 'Planejamento',
+            date: new Date(Date.now() - 86400000).toISOString().slice(0, 10),
+            title: 'Metas pessoais para os próximos meses',
             updatedAt: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
-            content: `<h2>Divisão Inteligente do Salário</h2><p>Uma forma prática de equilibrar obrigações e lazer:</p><ol><li><strong>50% Necessidades:</strong> Aluguel, contas fixas, mercado e saúde.</li><li><strong>30% Desejos:</strong> Jogos, roupas, saídas e hobbies.</li><li><strong>20% Reserva:</strong> Investimentos e fundo de emergência.</li></ol>`
+            content: `<h2>Objetivos Principais</h2><p>Focar em manter a reserva guardada intacta e concluir os projetos pendentes:</p><ol><li><strong>Finanças:</strong> Poupar uma porcentagem fixa todo mês.</li><li><strong>Bem-estar:</strong> Manter regularidade nos exercícios e no descanso.</li><li><strong>Lazer:</strong> Reservar tempo livre sem culpa nos fins de semana.</li></ol>`
           }
         ]
       }
@@ -958,13 +958,17 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          // Merge defensivo para garantir chaves obrigatórias
           return {
             ...DEFAULT_STATE,
             ...parsed,
             finances: { ...DEFAULT_STATE.finances, ...(parsed.finances || {}) },
             shopping: { ...DEFAULT_STATE.shopping, ...(parsed.shopping || {}) },
-            tasks: { ...DEFAULT_STATE.tasks, ...(parsed.tasks || {}) },
+            tasks: {
+              ...DEFAULT_STATE.tasks,
+              ...(parsed.tasks || {}),
+              categories: parsed.tasks?.categories || DEFAULT_STATE.tasks.categories,
+              activeCategory: parsed.tasks?.activeCategory || 'ALL'
+            },
             notes: { ...DEFAULT_STATE.notes, ...(parsed.notes || {}) }
           };
         }
@@ -1085,6 +1089,10 @@
 
       document.getElementById('input-salary').value = appState.finances.salary || '';
       document.getElementById('input-current-money').value = appState.finances.currentMoney || '';
+      const varDateInput = document.getElementById('var-date');
+      if (varDateInput && !varDateInput.value) {
+        varDateInput.value = new Date().toISOString().slice(0, 10);
+      }
       renderFinances();
     }
 
@@ -1120,6 +1128,58 @@
       showToast('Gasto fixo adicionado!');
     }
 
+    function editFixedExpenseModal(id) {
+      const item = appState.finances.fixedExpenses.find(f => f.id === id);
+      if (!item) return;
+
+      openModal({
+        title: 'Editar Gasto Fixo',
+        bodyHTML: `
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Nome da Conta / Mensalidade</label>
+              <input type="text" id="edit-fix-name" value="${escapeHTML(item.name)}"
+                class="w-full px-3.5 py-2 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Valor (R$)</label>
+                <input type="number" step="0.01" id="edit-fix-amount" value="${item.amount}"
+                  class="w-full px-3.5 py-2 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Dia de Vencimento</label>
+                <input type="number" min="1" max="31" id="edit-fix-day" value="${item.day || ''}" placeholder="Ex: 10"
+                  class="w-full px-3.5 py-2 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm" />
+              </div>
+            </div>
+          </div>
+        `,
+        footerHTML: `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm">Cancelar</button>
+          <button onclick="saveEditedFixedExpense('${item.id}')" class="px-5 py-2 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-sm font-bold">Salvar</button>
+        `
+      });
+    }
+
+    function saveEditedFixedExpense(id) {
+      const item = appState.finances.fixedExpenses.find(f => f.id === id);
+      if (!item) return;
+
+      const name = document.getElementById('edit-fix-name').value.trim();
+      const amount = parseFloat(document.getElementById('edit-fix-amount').value);
+      const dayVal = parseInt(document.getElementById('edit-fix-day').value);
+
+      if (name) item.name = name;
+      if (!isNaN(amount) && amount >= 0) item.amount = amount;
+      item.day = (!isNaN(dayVal) && dayVal >= 1 && dayVal <= 31) ? dayVal : null;
+
+      saveState();
+      closeModal();
+      renderFinances();
+      showToast('Gasto fixo atualizado!');
+    }
+
     function toggleFixedPaid(id) {
       const item = appState.finances.fixedExpenses.find(f => f.id === id);
       if (item) {
@@ -1141,6 +1201,8 @@
       const name = document.getElementById('var-name').value.trim();
       const amount = parseFloat(document.getElementById('var-amount').value);
       const category = document.getElementById('var-category').value;
+      const date = document.getElementById('var-date').value || new Date().toISOString().slice(0, 10);
+      const useSaved = document.getElementById('var-use-saved').checked;
 
       if (!name || isNaN(amount) || amount < 0) return;
 
@@ -1149,15 +1211,85 @@
         name,
         amount,
         category,
-        date: new Date().toISOString().slice(0, 10)
+        date,
+        useSaved
       });
 
       document.getElementById('var-name').value = '';
       document.getElementById('var-amount').value = '';
+      document.getElementById('var-use-saved').checked = false;
 
       saveState();
       renderFinances();
       showToast('Gasto registrado no mês!');
+    }
+
+    function editVariableExpenseModal(id) {
+      const item = appState.finances.variableExpenses.find(v => v.id === id);
+      if (!item) return;
+
+      const cats = ['Alimentação', 'Lazer', 'Transporte', 'Saúde', 'Compras', 'Outros'];
+
+      openModal({
+        title: 'Editar Gasto do Mês',
+        bodyHTML: `
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Descrição do Gasto</label>
+              <input type="text" id="edit-var-name" value="${escapeHTML(item.name)}"
+                class="w-full px-3.5 py-2 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Valor (R$)</label>
+                <input type="number" step="0.01" id="edit-var-amount" value="${item.amount}"
+                  class="w-full px-3.5 py-2 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Data</label>
+                <input type="date" id="edit-var-date" value="${item.date || ''}"
+                  class="w-full px-3 py-2 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Categoria</label>
+              <select id="edit-var-category" class="w-full px-3.5 py-2 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm">
+                ${cats.map(c => `<option value="${c}" ${item.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-plum-800 dark:text-plum-200 cursor-pointer pt-1">
+              <input type="checkbox" id="edit-var-use-saved" ${item.useSaved ? 'checked' : ''} class="w-4 h-4 rounded accent-fuchsia-600">
+              <span>Descontar este valor do dinheiro guardado</span>
+            </label>
+          </div>
+        `,
+        footerHTML: `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm">Cancelar</button>
+          <button onclick="saveEditedVariableExpense('${item.id}')" class="px-5 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-sm font-bold">Salvar</button>
+        `
+      });
+    }
+
+    function saveEditedVariableExpense(id) {
+      const item = appState.finances.variableExpenses.find(v => v.id === id);
+      if (!item) return;
+
+      const name = document.getElementById('edit-var-name').value.trim();
+      const amount = parseFloat(document.getElementById('edit-var-amount').value);
+      const date = document.getElementById('edit-var-date').value;
+      const category = document.getElementById('edit-var-category').value;
+      const useSaved = document.getElementById('edit-var-use-saved').checked;
+
+      if (name) item.name = name;
+      if (!isNaN(amount) && amount >= 0) item.amount = amount;
+      if (date) item.date = date;
+      item.category = category;
+      item.useSaved = useSaved;
+
+      saveState();
+      closeModal();
+      renderFinances();
+      showToast('Gasto atualizado!');
     }
 
     function deleteVariableExpense(id) {
@@ -1169,7 +1301,7 @@
 
     function calculateFinanceTotals() {
       const salary = Number(appState.finances.salary) || 0;
-      const currentMoney = Number(appState.finances.currentMoney) || 0;
+      const savedMoney = Number(appState.finances.currentMoney) || 0;
       const fixedList = appState.finances.fixedExpenses;
       const varList = appState.finances.variableExpenses;
 
@@ -1178,8 +1310,10 @@
       const totalVar = varList.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
       const totalAllSpent = totalFixed + totalVar;
 
-      // Quanto sobrou hoje: Dinheiro atual em conta menos os gastos fixos ainda não pagos
-      const leftNow = currentMoney - unpaidFixed;
+      // Dinheiro guardado NÃO sofre impacto dos gastos fixos; só reduz quando o usuário marca explicitamente "useSaved"
+      const spentFromSaved = varList.filter(v => v.useSaved).reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+      const leftSaved = savedMoney - spentFromSaved;
+
       // Quanto vai sobrar no mês: Salário mensal menos todos os gastos fixos e variáveis
       const leftMonth = salary - totalAllSpent;
 
@@ -1192,8 +1326,15 @@
       document.getElementById('stat-all-spent').textContent = formatBRL(totalAllSpent);
 
       const leftNowEl = document.getElementById('stat-left-now');
-      leftNowEl.textContent = formatBRL(leftNow);
-      leftNowEl.className = `text-xl font-extrabold ${leftNow < 0 ? 'text-rose-300' : 'text-emerald-300'}`;
+      leftNowEl.textContent = formatBRL(leftSaved);
+      leftNowEl.className = `text-xl font-extrabold ${leftSaved < 0 ? 'text-rose-300' : 'text-emerald-300'}`;
+
+      const savedSubEl = document.getElementById('stat-saved-used-sub');
+      if (savedSubEl) {
+        savedSubEl.textContent = spentFromSaved > 0
+          ? `${formatBRL(spentFromSaved)} retirado do guardado`
+          : 'Intacto (não afetado pelos fixos)';
+      }
 
       const leftMonthEl = document.getElementById('stat-left-month');
       leftMonthEl.textContent = formatBRL(leftMonth);
@@ -1228,10 +1369,10 @@
         fixedContainer.innerHTML = `<div class="text-center py-8 text-xs text-gray-400 dark:text-plum-400">Nenhum gasto fixo cadastrado ainda.</div>`;
       } else {
         fixedContainer.innerHTML = fixedList.map(item => `
-          <div class="flex items-center justify-between gap-3 p-3 rounded-xl border transition ${item.paid
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl border transition ${item.paid
             ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200/70 dark:border-emerald-800/40'
             : 'bg-white dark:bg-plum-900/50 border-plum-100 dark:border-plum-800'}">
-            <div class="flex items-center gap-3 min-w-0">
+            <div class="flex items-center gap-2.5 min-w-0">
               <button onclick="toggleFixedPaid('${item.id}')" title="${item.paid ? 'Marcar como pendente' : 'Marcar como pago'}"
                 class="w-6 h-6 rounded-lg flex items-center justify-center border transition shrink-0 ${item.paid
                   ? 'bg-emerald-500 border-emerald-500 text-white'
@@ -1242,7 +1383,7 @@
                 <div class="text-sm font-semibold truncate ${item.paid ? 'line-through text-gray-400 dark:text-plum-400' : 'text-plum-950 dark:text-white'}">
                   ${escapeHTML(item.name)}
                 </div>
-                <div class="flex items-center gap-2 text-[11px] text-gray-500 dark:text-plum-400">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-gray-500 dark:text-plum-400">
                   ${item.day ? `<span>Vence dia ${item.day}</span>` : '<span>Mensal</span>'}
                   <span>•</span>
                   <span class="${item.paid ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-amber-600 dark:text-amber-400 font-semibold'}">
@@ -1251,9 +1392,12 @@
                 </div>
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-sm font-bold text-plum-900 dark:text-plum-100">${formatBRL(item.amount)}</span>
-              <button onclick="deleteFixedExpense('${item.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="text-sm font-bold text-plum-900 dark:text-plum-100 mr-1">${formatBRL(item.amount)}</span>
+              <button onclick="editFixedExpenseModal('${item.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-plum-600 hover:bg-plum-100 dark:hover:bg-plum-800 transition" title="Editar gasto fixo">
+                <i class="ph ph-pencil-simple text-base"></i>
+              </button>
+              <button onclick="deleteFixedExpense('${item.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Excluir">
                 <i class="ph ph-trash text-base"></i>
               </button>
             </div>
@@ -1268,17 +1412,21 @@
         varContainer.innerHTML = `<div class="text-center py-8 text-xs text-gray-400 dark:text-plum-400">Nenhum gasto variável registrado neste mês.</div>`;
       } else {
         varContainer.innerHTML = varList.map(item => `
-          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-plum-900/50 border border-plum-100 dark:border-plum-800">
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-white dark:bg-plum-900/50 border border-plum-100 dark:border-plum-800">
             <div class="min-w-0">
               <div class="text-sm font-semibold text-plum-950 dark:text-white truncate">${escapeHTML(item.name)}</div>
-              <div class="flex items-center gap-2 text-[11px] text-gray-500 dark:text-plum-400 mt-0.5">
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-gray-500 dark:text-plum-400 mt-0.5">
                 <span class="px-2 py-0.5 rounded-md bg-fuchsia-100 dark:bg-fuchsia-950/60 text-fuchsia-700 dark:text-fuchsia-300 font-medium">${escapeHTML(item.category)}</span>
                 <span>${item.date ? new Date(item.date + 'T12:00:00').toLocaleDateString('pt-BR') : ''}</span>
+                ${item.useSaved ? `<span class="px-1.5 py-0.5 rounded bg-plum-600/15 text-plum-700 dark:text-plum-300 font-semibold">• Do guardado</span>` : ''}
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-sm font-bold text-fuchsia-700 dark:text-fuchsia-300">${formatBRL(item.amount)}</span>
-              <button onclick="deleteVariableExpense('${item.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="text-sm font-bold text-fuchsia-700 dark:text-fuchsia-300 mr-1">${formatBRL(item.amount)}</span>
+              <button onclick="editVariableExpenseModal('${item.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-plum-600 hover:bg-plum-100 dark:hover:bg-plum-800 transition" title="Editar gasto">
+                <i class="ph ph-pencil-simple text-base"></i>
+              </button>
+              <button onclick="deleteVariableExpense('${item.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Excluir">
                 <i class="ph ph-trash text-base"></i>
               </button>
             </div>
@@ -1290,7 +1438,7 @@
     }
 
     /* =====================================================================
-       2. MÓDULO DE ORGANIZAÇÃO DE COMPRAS (CATEGORIAS & PRODUTOS)
+       2. MÓDULO DE ORGANIZAÇÃO DE COMPRAS (CATEGORIAS & MODAL DE PRODUTO)
        ===================================================================== */
     function getActiveCategory() {
       const cats = appState.shopping.categories;
@@ -1389,29 +1537,85 @@
       showToast('Categoria excluída.');
     }
 
-    function handleShopFileSelect(e) {
+    function handleModalShopFileSelect(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(evt) {
         pendingShopImageBase64 = evt.target.result;
-        document.getElementById('shop-file-label').textContent = 'Foto anexada!';
+        const lbl = document.getElementById('modal-shop-file-label');
+        if (lbl) lbl.textContent = 'Foto selecionada!';
       };
       reader.readAsDataURL(file);
     }
 
-    function addShoppingItem(e) {
-      e.preventDefault();
+    function openAddShoppingItemModal() {
+      const cat = getActiveCategory();
+      if (!cat) return;
+      pendingShopImageBase64 = '';
+
+      openModal({
+        title: `Novo Item em "${escapeHTML(cat.name)}"`,
+        bodyHTML: `
+          <div class="space-y-3 max-w-full overflow-hidden">
+            <div>
+              <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Nome do Produto *</label>
+              <input type="text" id="modal-shop-name" placeholder="Ex: Controle Roxo, Protetor Solar..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Preço (R$)</label>
+                <input type="number" step="0.01" id="modal-shop-price" placeholder="0,00"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Prioridade</label>
+                <select id="modal-shop-priority"
+                  class="w-full px-3 py-2.5 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-plum-500">
+                  <option value="need">Preciso comprar</option>
+                  <option value="want">Quero comprar</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Link da Loja (Opcional)</label>
+              <input type="url" id="modal-shop-link" placeholder="https://..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
+            </div>
+            <div class="space-y-2">
+              <label class="block text-xs font-bold text-plum-700 dark:text-plum-300">Imagem do Produto (Opcional)</label>
+              <input type="url" id="modal-shop-img-url" placeholder="Cole o link da imagem (https://...)"
+                class="w-full px-3.5 py-2 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
+              <label class="w-full px-3.5 py-2.5 rounded-xl bg-plum-100 dark:bg-plum-800 hover:bg-plum-200 dark:hover:bg-plum-700 text-plum-800 dark:text-plum-100 text-xs font-semibold cursor-pointer flex items-center justify-center gap-2 transition">
+                <i class="ph-bold ph-image text-base"></i> <span id="modal-shop-file-label">Enviar Foto do Dispositivo</span>
+                <input type="file" accept="image/*" onchange="handleModalShopFileSelect(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        `,
+        footerHTML: `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium">Cancelar</button>
+          <button onclick="confirmAddShoppingItemFromModal()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-plum-600 to-fuchsia-600 hover:from-plum-700 hover:to-fuchsia-700 text-white text-sm font-bold shadow-md">Adicionar Item</button>
+        `
+      });
+      setTimeout(() => document.getElementById('modal-shop-name')?.focus(), 80);
+    }
+
+    function confirmAddShoppingItemFromModal() {
       const cat = getActiveCategory();
       if (!cat) return;
 
-      const name = document.getElementById('shop-item-name').value.trim();
-      const price = parseFloat(document.getElementById('shop-item-price').value) || 0;
-      const priority = document.getElementById('shop-item-priority').value;
-      const link = document.getElementById('shop-item-link').value.trim();
-      const imgUrl = document.getElementById('shop-item-img-url').value.trim();
+      const name = document.getElementById('modal-shop-name')?.value.trim();
+      if (!name) {
+        showToast('Informe o nome do produto.', 'error');
+        return;
+      }
 
-      if (!name) return;
+      const price = parseFloat(document.getElementById('modal-shop-price')?.value) || 0;
+      const priority = document.getElementById('modal-shop-priority')?.value || 'need';
+      const link = document.getElementById('modal-shop-link')?.value.trim() || '';
+      const imgUrl = document.getElementById('modal-shop-img-url')?.value.trim() || '';
 
       const finalImage = pendingShopImageBase64 || imgUrl || `https://placehold.co/400x260/4C1D95/E9D5FF?text=${encodeURIComponent(name.slice(0, 18))}`;
 
@@ -1425,16 +1629,9 @@
         image: finalImage
       });
 
-      // Reset form
-      document.getElementById('shop-item-name').value = '';
-      document.getElementById('shop-item-price').value = '';
-      document.getElementById('shop-item-link').value = '';
-      document.getElementById('shop-item-img-url').value = '';
-      document.getElementById('shop-item-img-file').value = '';
-      document.getElementById('shop-file-label').textContent = 'Enviar Foto';
       pendingShopImageBase64 = '';
-
       saveState();
+      closeModal();
       renderShopping();
       showToast('Produto adicionado à lista!');
     }
@@ -1465,11 +1662,12 @@
       const cat = getActiveCategory();
       const item = cat?.items.find(i => i.id === itemId);
       if (!item) return;
+      pendingShopImageBase64 = '';
 
       openModal({
         title: 'Editar Produto',
         bodyHTML: `
-          <div class="space-y-3">
+          <div class="space-y-3 max-w-full overflow-hidden">
             <div>
               <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Nome do Produto</label>
               <input type="text" id="edit-shop-name" value="${escapeHTML(item.name)}" class="w-full px-3 py-2 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm" />
@@ -1491,9 +1689,13 @@
               <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">Link da Loja</label>
               <input type="url" id="edit-shop-link" value="${escapeHTML(item.link || '')}" class="w-full px-3 py-2 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm" />
             </div>
-            <div>
-              <label class="block text-xs font-bold text-plum-700 dark:text-plum-300 mb-1">URL da Imagem</label>
-              <input type="url" id="edit-shop-img" value="${escapeHTML(item.image || '')}" class="w-full px-3 py-2 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm" />
+            <div class="space-y-2">
+              <label class="block text-xs font-bold text-plum-700 dark:text-plum-300">Imagem (URL ou Nova Foto)</label>
+              <input type="url" id="edit-shop-img" value="${escapeHTML(item.image && item.image.startsWith('http') ? item.image : '')}" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm" />
+              <label class="w-full px-3 py-2 rounded-xl bg-plum-100 dark:bg-plum-800 text-plum-800 dark:text-plum-100 text-xs font-semibold cursor-pointer flex items-center justify-center gap-2">
+                <i class="ph-bold ph-image"></i> <span id="modal-shop-file-label">Trocar Foto pelo Dispositivo</span>
+                <input type="file" accept="image/*" onchange="handleModalShopFileSelect(event)" class="hidden" />
+              </label>
             </div>
           </div>
         `,
@@ -1515,8 +1717,13 @@
       item.priority = document.getElementById('edit-shop-priority').value;
       item.link = document.getElementById('edit-shop-link').value.trim();
       const img = document.getElementById('edit-shop-img').value.trim();
-      if (img) item.image = img;
+      if (pendingShopImageBase64) {
+        item.image = pendingShopImageBase64;
+      } else if (img) {
+        item.image = img;
+      }
 
+      pendingShopImageBase64 = '';
       saveState();
       closeModal();
       renderShopping();
@@ -1659,11 +1866,80 @@
     }
 
     /* =====================================================================
-       3. MÓDULO DE ORGANIZAÇÃO DE AFAZERES (TAREFAS)
+       3. MÓDULO DE ORGANIZAÇÃO DE AFAZERES (TAREFAS POR CATEGORIA)
        ===================================================================== */
+    function selectTaskCategory(catName) {
+      appState.tasks.activeCategory = catName;
+      saveState();
+      renderTasks();
+    }
+
+    function openNewTaskCategoryModal() {
+      openModal({
+        title: 'Nova Categoria de Afazeres',
+        bodyHTML: `
+          <div>
+            <label class="block text-xs font-bold uppercase text-plum-700 dark:text-plum-300 mb-1">Nome da Categoria</label>
+            <input type="text" id="new-task-cat-name" placeholder="Ex: Faculdade, Saúde, Projetos..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-plum-50 dark:bg-plum-950 border border-plum-200 dark:border-plum-700 text-sm focus:outline-none focus:ring-2 focus:ring-plum-500" />
+          </div>
+        `,
+        footerHTML: `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium">Cancelar</button>
+          <button onclick="confirmCreateTaskCategory()" class="px-5 py-2 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-sm font-bold">Criar</button>
+        `
+      });
+      setTimeout(() => document.getElementById('new-task-cat-name')?.focus(), 80);
+    }
+
+    function confirmCreateTaskCategory() {
+      const name = document.getElementById('new-task-cat-name')?.value.trim();
+      if (!name) return;
+      if (!appState.tasks.categories.includes(name)) {
+        appState.tasks.categories.push(name);
+      }
+      appState.tasks.activeCategory = name;
+      saveState();
+      closeModal();
+      renderTasks();
+      showToast(`Categoria "${name}" criada!`);
+    }
+
+    function deleteTaskCategory(e, catName) {
+      e.stopPropagation();
+      if (appState.tasks.categories.length <= 1) {
+        showToast('Mantenha pelo menos uma categoria.', 'error');
+        return;
+      }
+      openModal({
+        title: 'Excluir Categoria?',
+        bodyHTML: `<p>Deseja remover a categoria <strong>${escapeHTML(catName)}</strong>? As tarefas dela serão movidas para "${escapeHTML(appState.tasks.categories.find(c => c !== catName))}".</p>`,
+        footerHTML: `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm">Cancelar</button>
+          <button onclick="executeDeleteTaskCategory('${escapeHTML(catName)}')" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold">Excluir</button>
+        `
+      });
+    }
+
+    function executeDeleteTaskCategory(catName) {
+      const fallback = appState.tasks.categories.find(c => c !== catName) || 'Pessoal';
+      appState.tasks.categories = appState.tasks.categories.filter(c => c !== catName);
+      appState.tasks.list.forEach(t => {
+        if (t.category === catName) t.category = fallback;
+      });
+      if (appState.tasks.activeCategory === catName) {
+        appState.tasks.activeCategory = 'ALL';
+      }
+      saveState();
+      closeModal();
+      renderTasks();
+      showToast('Categoria removida.');
+    }
+
     function addTask(e) {
       e.preventDefault();
       const title = document.getElementById('task-title').value.trim();
+      const category = document.getElementById('task-category').value || appState.tasks.categories[0] || 'Pessoal';
       const type = document.getElementById('task-type').value;
       const date = document.getElementById('task-date').value;
       const time = document.getElementById('task-time').value;
@@ -1673,6 +1949,7 @@
       appState.tasks.list.unshift({
         id: 'tsk-' + Date.now(),
         title,
+        category,
         type,
         date,
         time,
@@ -1747,6 +2024,51 @@
     function renderTasks() {
       const typeFilter = appState.tasks.filter;
       const statusFilter = document.getElementById('task-status-filter')?.value || 'all';
+      const activeCat = appState.tasks.activeCategory || 'ALL';
+      const cats = appState.tasks.categories || ['Pessoal', 'Trabalho', 'Casa'];
+
+      // Renderizar Abas de Categorias de Afazeres
+      const catTabsEl = document.getElementById('tasks-categories-tabs');
+      if (catTabsEl) {
+        const allBtn = `
+          <button onclick="selectTaskCategory('ALL')"
+            class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition ${activeCat === 'ALL'
+              ? 'bg-plum-600 text-white shadow-md shadow-plum-600/25'
+              : 'glass-panel text-plum-800 dark:text-plum-200 hover:border-plum-400'}">
+            <span>Todas</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full ${activeCat === 'ALL' ? 'bg-white/20 text-white' : 'bg-plum-100 dark:bg-plum-800 text-plum-700 dark:text-plum-300'}">${appState.tasks.list.length}</span>
+          </button>
+        `;
+
+        const catBtns = cats.map(c => {
+          const isAct = activeCat === c;
+          const count = appState.tasks.list.filter(t => t.category === c).length;
+          return `
+            <button onclick="selectTaskCategory('${escapeHTML(c)}')"
+              class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition ${isAct
+                ? 'bg-plum-600 text-white shadow-md shadow-plum-600/25'
+                : 'glass-panel text-plum-800 dark:text-plum-200 hover:border-plum-400'}">
+              <span>${escapeHTML(c)}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full ${isAct ? 'bg-white/20 text-white' : 'bg-plum-100 dark:bg-plum-800 text-plum-700 dark:text-plum-300'}">${count}</span>
+              <span onclick="deleteTaskCategory(event, '${escapeHTML(c)}')" class="ml-0.5 opacity-65 hover:opacity-100 hover:text-rose-300 text-xs" title="Excluir categoria">✕</span>
+            </button>
+          `;
+        }).join('');
+
+        catTabsEl.innerHTML = allBtn + catBtns;
+      }
+
+      // Atualizar select de categoria no formulário
+      const taskCatSelect = document.getElementById('task-category');
+      if (taskCatSelect) {
+        const prevVal = taskCatSelect.value;
+        taskCatSelect.innerHTML = cats.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+        if (activeCat !== 'ALL' && cats.includes(activeCat)) {
+          taskCatSelect.value = activeCat;
+        } else if (cats.includes(prevVal)) {
+          taskCatSelect.value = prevVal;
+        }
+      }
 
       document.querySelectorAll('.task-filter-btn').forEach(btn => {
         const active = btn.dataset.taskFilter === typeFilter;
@@ -1759,6 +2081,7 @@
       document.getElementById('tasks-summary-badge').textContent = `${pendingCount} pendente(s)`;
 
       let filtered = appState.tasks.list.filter(t => {
+        if (activeCat !== 'ALL' && (t.category || 'Pessoal') !== activeCat) return false;
         if (typeFilter !== 'all' && t.type !== typeFilter) return false;
         if (statusFilter === 'pending' && t.done) return false;
         if (statusFilter === 'done' && !t.done) return false;
@@ -1776,7 +2099,7 @@
 
       const container = document.getElementById('tasks-list-container');
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="glass-panel rounded-2xl p-10 text-center text-sm text-gray-400 dark:text-plum-400">Nenhuma tarefa encontrada com os filtros atuais.</div>`;
+        container.innerHTML = `<div class="glass-panel rounded-2xl p-10 text-center text-sm text-gray-400 dark:text-plum-400">Nenhuma tarefa encontrada nesta categoria ou filtro.</div>`;
       } else {
         container.innerHTML = filtered.map(task => {
           const whenInfo = formatTaskWhen(task.date, task.time);
@@ -1795,6 +2118,9 @@
                     ${escapeHTML(task.title)}
                   </div>
                   <div class="flex flex-wrap items-center gap-2 mt-1.5 text-xs">
+                    <span class="px-2.5 py-0.5 rounded-md font-bold bg-fuchsia-100 dark:bg-fuchsia-950/70 text-fuchsia-700 dark:text-fuchsia-300">
+                      ${escapeHTML(task.category || 'Pessoal')}
+                    </span>
                     <span class="px-2.5 py-0.5 rounded-md font-bold ${task.type === 'need'
                       ? 'bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300'
                       : 'bg-plum-100 dark:bg-plum-800 text-plum-700 dark:text-plum-200'}">
@@ -1821,7 +2147,7 @@
     }
 
     /* =====================================================================
-       4. MÓDULO DE ANOTAÇÕES PARA ESTUDOS (EDITOR RICO)
+       4. MÓDULO DE DIÁRIO PESSOAL (EDITOR RICO)
        ===================================================================== */
     function getActiveNote() {
       const list = appState.notes.list;
@@ -1835,19 +2161,21 @@
     }
 
     function createNewNote() {
+      const todayStr = new Date().toISOString().slice(0, 10);
       const newNote = {
         id: 'note-' + Date.now(),
-        subject: 'Geral',
-        title: 'Nova Anotação de Estudo',
+        subject: 'Dia a dia',
+        date: todayStr,
+        title: `Registro de ${new Date().toLocaleDateString('pt-BR')}`,
         updatedAt: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
-        content: '<p>Escreva seus tópicos, resumos ou cole imagens aqui...</p>'
+        content: '<p>Querido diário, hoje...</p>'
       };
       appState.notes.list.unshift(newNote);
       appState.notes.activeNoteId = newNote.id;
       saveState();
       renderNotesList();
       loadActiveNoteIntoEditor();
-      showToast('Nova anotação criada!');
+      showToast('Nova página criada no diário!');
     }
 
     function selectNote(noteId) {
@@ -1862,6 +2190,8 @@
       if (!note) return;
 
       document.getElementById('note-subject-input').value = note.subject || '';
+      const dateInput = document.getElementById('note-date-input');
+      if (dateInput) dateInput.value = note.date || new Date().toISOString().slice(0, 10);
       document.getElementById('note-title-input').value = note.title || '';
       document.getElementById('note-editor').innerHTML = note.content || '';
       document.getElementById('note-updated-at').textContent = `Editado: ${note.updatedAt}`;
@@ -1873,6 +2203,8 @@
       if (!note) return;
 
       note.subject = document.getElementById('note-subject-input').value;
+      const dateInput = document.getElementById('note-date-input');
+      if (dateInput) note.date = dateInput.value;
       note.title = document.getElementById('note-title-input').value || 'Sem título';
       note.content = document.getElementById('note-editor').innerHTML;
       note.updatedAt = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
@@ -1893,7 +2225,7 @@
       const note = getActiveNote();
       if (!note) return;
       if (appState.notes.list.length <= 1) {
-        showToast('Mantenha pelo menos uma anotação no caderno.', 'error');
+        showToast('Mantenha pelo menos uma página no diário.', 'error');
         return;
       }
       appState.notes.list = appState.notes.list.filter(n => n.id !== note.id);
@@ -1901,7 +2233,7 @@
       saveState();
       renderNotesList();
       loadActiveNoteIntoEditor();
-      showToast('Anotação excluída.');
+      showToast('Página do diário excluída.');
     }
 
     function execEditorCmd(command, value = null) {
@@ -2021,18 +2353,18 @@
        ===================================================================== */
     function updateSidebarQuickSummary() {
       const salary = Number(appState.finances.salary) || 0;
-      const currentMoney = Number(appState.finances.currentMoney) || 0;
+      const savedMoney = Number(appState.finances.currentMoney) || 0;
       const fixedList = appState.finances.fixedExpenses;
       const varList = appState.finances.variableExpenses;
 
       const totalFixed = fixedList.reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
-      const unpaidFixed = fixedList.filter(i => !i.paid).reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
       const totalVar = varList.reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
+      const spentFromSaved = varList.filter(v => v.useSaved).reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
 
-      const leftNow = currentMoney - unpaidFixed;
+      const leftSaved = savedMoney - spentFromSaved;
       const leftMonth = salary - (totalFixed + totalVar);
 
-      document.getElementById('sidebar-left-now').textContent = formatBRL(leftNow);
+      document.getElementById('sidebar-left-now').textContent = formatBRL(leftSaved);
       document.getElementById('sidebar-left-month').textContent = formatBRL(leftMonth);
 
       const pendingTasks = appState.tasks.list.filter(t => !t.done).length;
@@ -2107,10 +2439,10 @@
           filter: 'all',
           categories: [{ id: 'cat-default', name: 'Geral', icon: 'ph-shopping-bag', items: [] }]
         },
-        tasks: { filter: 'all', list: [] },
+        tasks: { activeCategory: 'ALL', categories: ['Pessoal', 'Trabalho', 'Casa'], filter: 'all', list: [] },
         notes: {
           activeNoteId: 'note-blank',
-          list: [{ id: 'note-blank', subject: 'Estudos', title: 'Minhas Anotações', updatedAt: 'Hoje', content: '' }]
+          list: [{ id: 'note-blank', subject: 'Dia a dia', date: new Date().toISOString().slice(0, 10), title: 'Meu Primeiro Registro', updatedAt: 'Hoje', content: '' }]
         }
       };
       saveState();
